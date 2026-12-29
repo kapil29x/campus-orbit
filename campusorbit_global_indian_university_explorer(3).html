@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusOrbit — Global & Indian University Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#111214',
+            skyEditorial: '#74B9FF',
+            terracotta: '#C84B11',
+            terracottaDark: '#A83B0B',
+            cream: '#F8F6F2',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background-color: #F8F6F2;
+      color: #111214;
+      overflow-x: hidden;
+    }
+    .hero-overlap-text {
+      font-size: clamp(3.2rem, 11.2vw, 9.8rem);
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      user-select: none;
+    }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .card-lift { transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease, border-color 0.35s ease; }
+    .card-lift:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 26px 50px -14px rgba(17,18,20,0.18), 0 0 0 1px rgba(200,75,17,0.18); }
+    .uni-card-img { transition: transform 0.6s cubic-bezier(0.22,1,0.36,1), opacity 0.4s ease; }
+    .uni-card:hover .uni-card-img { transform: scale(1.08); }
+    .btn-pop { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), background-color 0.22s ease, box-shadow 0.22s ease; }
+    .btn-pop:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -6px rgba(200,75,17,0.35); }
+    .btn-pop:active { transform: translateY(0) scale(0.98); }
+    .sunburst-spin { transition: transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+    .group:hover .sunburst-spin { transform: rotate(32deg) scale(1.06); }
+    .gauge-circle { transition: stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1), stroke 0.4s ease; }
+    .hero-parallax-text, .hero-parallax-img { will-change: transform, opacity; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C2BCB2; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E887E; }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 flex items-center justify-center rounded-md bg-white text-obsidian font-extrabold text-lg tracking-tighter group-hover:bg-skyEditorial transition-colors">C</span>
+        <span class="text-white font-bold text-lg tracking-tight">CampusOrbit</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-white/80">
+        <a href="#explore" class="hover:text-white transition-colors">Explore</a>
+        <a href="#explore" onclick="quickRegionFilter('India')" class="hover:text-white transition-colors">India</a>
+        <a href="#explore" onclick="quickRegionFilter('Abroad')" class="hover:text-white transition-colors">Abroad</a>
+        <a href="#calculator" class="hover:text-white transition-colors">Calculator</a>
+        <a href="#guide" class="hover:text-white transition-colors">Guide</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <a href="#calculator" class="btn-pop inline-flex items-center px-4 py-2 text-xs sm:text-sm font-bold bg-white text-obsidian rounded-md hover:bg-skyEditorial transition-colors">Check Chances</a>
+        <button id="mobileMenuBtn" class="md:hidden p-2 text-white/80 hover:text-white" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-obsidian border-t border-white/10 px-4 py-3 space-y-2 text-sm text-white/85">
+      <a href="#explore" class="block py-1.5 hover:text-white">Explore All (260+)</a>
+      <a href="#explore" onclick="quickRegionFilter('India')" class="block py-1.5 hover:text-white">India Universities</a>
+      <a href="#explore" onclick="quickRegionFilter('Abroad')" class="block py-1.5 hover:text-white">Study Abroad</a>
+      <a href="#calculator" class="block py-1.5 hover:text-white">Admission Calculator</a>
+      <a href="#guide" class="block py-1.5 hover:text-white">Step-by-Step Guide</a>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section id="top" class="relative bg-obsidian pt-8 sm:pt-12 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center sm:text-left">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.22em] text-white/60 font-semibold">260+ Global & Indian Universities • No Login Required</p>
+        <div class="flex items-center justify-center sm:justify-end gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs text-white/75 bg-white/10 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Explorer
+          </span>
+        </div>
+      </div>
+      <h1 id="heroTitleText" class="hero-overlap-text hero-parallax-text text-skyEditorial -mb-5 sm:-mb-9 lg:-mb-12 relative z-20 pointer-events-none">Study Programs</h1>
+    </div>
+    <div id="heroImageWrap" class="hero-parallax-img relative w-full h-[300px] sm:h-[420px] lg:h-[520px] overflow-hidden bg-obsidian">
+      <img id="heroImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=85" alt="University campus" class="w-full h-full object-cover object-center" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25"></div>
+      <div class="absolute bottom-5 left-0 right-0 px-4 sm:px-6 lg:px-8 z-20">
+        <div class="max-w-4xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl p-2 sm:p-2.5 shadow-2xl flex flex-col sm:flex-row gap-2">
+          <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
+            <svg class="w-5 h-5 text-obsidian/50 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+            <input id="heroSearchInput" type="text" placeholder="Search IIT Bombay, IIT Jodhpur, Stanford, Oxford, CUET, JEE, SAT..." class="w-full bg-transparent text-sm sm:text-base text-obsidian placeholder:text-obsidian/45 focus:outline-none" />
+          </div>
+          <button onclick="executeHeroSearch()" class="btn-pop px-6 py-3 rounded-xl bg-terracotta text-white font-bold text-sm hover:bg-terracottaDark transition-colors shrink-0">Search 260+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FACULTIES BAND ===================== -->
+  <section class="bg-terracotta text-white py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+        <div class="lg:col-span-4 reveal">
+          <h2 class="text-4xl sm:text-5xl font-extrabold leading-[1.05] tracking-tight">Explore<br />Our Faculties</h2>
+          <p class="mt-5 text-white/90 text-sm sm:text-base leading-relaxed max-w-sm">Discover a curated directory of 260+ top-ranked universities across India and worldwide. Click any faculty to filter eligibility, entrance exams, and admission roadmaps instantly.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="#explore" class="btn-pop inline-flex items-center px-5 py-3 bg-white text-obsidian font-bold text-sm rounded-lg hover:bg-skyEditorial transition-colors">Explore More</a>
+            <a href="#calculator" class="btn-pop inline-flex items-center px-5 py-3 bg-black/20 border border-white/30 text-white font-bold text-sm rounded-lg hover:bg-black/35 transition-colors">Check My Odds</a>
+          </div>
+        </div>
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 reveal">
+          <button onclick="filterByFaculty('Engineering')" class="group text-left bg-white text-obsidian rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">Faculty of Engineering</h3><p class="mt-2 text-xs text-obsidian/65 leading-relaxed">IITs, MIT, Stanford, ETH Zurich, TU Munich, NUS & more.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-terracotta sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="13.6" y1="13.6" x2="50.4" y2="50.4"/><line x1="50.4" y1="13.6" x2="13.6" y2="50.4"/><line x1="22" y1="8" x2="42" y2="56"/><line x1="42" y1="8" x2="22" y2="56"/><line x1="8" y1="22" x2="56" y2="42"/><line x1="8" y1="42" x2="56" y2="22"/></svg>
+              <span class="text-xs font-bold text-terracotta group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+          <button onclick="filterByFaculty('Business')" class="group text-left bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">Faculty of Business</h3><p class="mt-2 text-xs text-white/80 leading-relaxed">IIMs, Wharton, Harvard, LSE, INSEAD, HEC Paris, SRCC.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-white sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="8" y1="32" x2="56" y2="32"/><line x1="15" y1="15" x2="49" y2="49"/><line x1="49" y1="15" x2="15" y2="49"/><circle cx="32" cy="32" r="5"/></svg>
+              <span class="text-xs font-bold text-white group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+          <button onclick="filterByFaculty('Computer Science')" class="group text-left bg-white text-obsidian rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">CS & Artificial Intelligence</h3><p class="mt-2 text-xs text-obsidian/65 leading-relaxed">CMU, UC Berkeley, IIIT-H, Waterloo, Tsinghua, EPFL.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-terracotta sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="13" y1="13" x2="51" y2="51"/><line x1="51" y1="13" x2="13" y2="51"/><line x1="20" y1="10" x2="44" y2="54"/><line x1="10" y1="44" x2="54" y2="20"/></svg>
+              <span class="text-xs font-bold text-terracotta group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+          <button onclick="filterByFaculty('Medicine')" class="group text-left bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">Medicine & Health</h3><p class="mt-2 text-xs text-white/80 leading-relaxed">AIIMS Delhi, Johns Hopkins, Oxford, Karolinska, Melbourne.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-white sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="10" x2="32" y2="54"/><line x1="10" y1="32" x2="54" y2="32"/><line x1="16" y1="16" x2="48" y2="48"/><line x1="48" y1="16" x2="16" y2="48"/></svg>
+              <span class="text-xs font-bold text-white group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+          <button onclick="filterByFaculty('Law')" class="group text-left bg-white text-obsidian rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">Faculty of Law</h3><p class="mt-2 text-xs text-obsidian/65 leading-relaxed">NLSIU, NLU Delhi, Yale, Harvard, Cambridge, Columbia.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-terracotta sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="16" y1="12" x2="48" y2="52"/><line x1="48" y1="12" x2="16" y2="52"/></svg>
+              <span class="text-xs font-bold text-terracotta group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+          <button onclick="filterByFaculty('Sciences')" class="group text-left bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-2xl p-6 card-lift flex flex-col justify-between min-h-[220px]">
+            <div><h3 class="text-xl font-bold tracking-tight">Sciences & Humanities</h3><p class="mt-2 text-xs text-white/80 leading-relaxed">IISc, IISERs, Princeton, Caltech, Tokyo, Sorbonne, DU.</p></div>
+            <div class="mt-6 flex items-end justify-between">
+              <svg class="w-14 h-14 text-white sunburst-spin" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="13" y1="13" x2="51" y2="51"/><line x1="51" y1="13" x2="13" y2="51"/><circle cx="32" cy="32" r="10"/></svg>
+              <span class="text-xs font-bold text-white group-hover:translate-x-1 transition-transform">Explore →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXPLORER ===================== -->
+  <section id="explore" class="py-16 sm:py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Global Directory</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-obsidian mt-1">Find Your Target University</h2>
+          <p id="resultCountText" class="text-sm text-obsidian/60 mt-1">Loading 260+ universities...</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="toggleMatchesBtn" onclick="toggleTopMatches()" class="hidden px-4 py-2 text-xs font-bold rounded-full border border-terracotta text-terracotta hover:bg-terracotta hover:text-white transition-colors">★ Top Matches for Me</button>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-3 reveal">
+        <div class="md:col-span-8 relative">
+          <svg class="w-5 h-5 text-obsidian/40 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+          <input id="searchInput" type="text" placeholder="Search by university name, country, city, or exam (e.g. IIT, USA, Oxford, JEE, CUET, SAT)..." class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white border border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+        </div>
+        <div class="md:col-span-4 flex gap-2">
+          <select id="facultyFilter" class="flex-1 px-4 py-3.5 rounded-xl bg-white border border-black/10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/30">
+            <option value="All">All Faculties / Streams</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Computer Science">CS & AI</option>
+            <option value="Business">Business & Commerce</option>
+            <option value="Medicine">Medicine</option>
+            <option value="Law">Law</option>
+            <option value="Sciences">Sciences</option>
+            <option value="Arts & Humanities">Arts & Humanities</option>
+            <option value="Multidisciplinary">Multidisciplinary</option>
+          </select>
+          <button onclick="resetFilters()" class="px-4 py-3.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-obsidian/70 hover:bg-obsidian hover:text-white transition-colors" title="Reset Filters">Reset</button>
+        </div>
+      </div>
+
+      <div id="regionChips" class="mt-4 flex flex-wrap gap-2 reveal">
+        <button data-region="All" class="chip-btn active-chip px-4 py-2 rounded-full text-xs font-bold bg-obsidian text-white transition-all">All</button>
+        <button data-region="India" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">India</button>
+        <button data-region="USA" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">USA</button>
+        <button data-region="UK" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">UK</button>
+        <button data-region="Canada" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">Canada</button>
+        <button data-region="Germany" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">Germany</button>
+        <button data-region="Europe" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">Europe</button>
+        <button data-region="Australia" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">Australia & NZ</button>
+        <button data-region="Asia-Pacific" class="chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all">Asia & Middle East</button>
+      </div>
+
+      <div id="universityGrid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div class="mt-10 text-center">
+        <button id="loadMoreBtn" onclick="loadMoreUniversities()" class="btn-pop px-8 py-3.5 rounded-xl bg-obsidian text-white font-bold text-sm hover:bg-terracotta transition-colors">Load More Universities</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CALCULATOR ===================== -->
+  <section id="calculator" class="py-16 sm:py-24 bg-obsidian text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-skyEditorial">Will I Get In?</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">Admission Chances Calculator</h2>
+        <p class="mt-3 text-white/70 text-sm sm:text-base">Answer a few quick questions — no login needed. Get an instant estimate of your admission odds, a breakdown of your strengths, and a personalized roadmap to improve your chances.</p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6 reveal">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Target University</label>
+              <select id="calcUniversity" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Course / Faculty</label>
+              <select id="calcCourse" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial">
+                <option value="Engineering">Engineering</option>
+                <option value="Computer Science">CS & Artificial Intelligence</option>
+                <option value="Business">Business / Commerce / Finance</option>
+                <option value="Medicine">Medicine & Health</option>
+                <option value="Law">Law</option>
+                <option value="Sciences">Pure Sciences</option>
+                <option value="Arts & Humanities">Arts & Humanities / Economics</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-white/60">Academic Score</label>
+              <div class="inline-flex bg-white/10 rounded-lg p-1 text-xs font-semibold">
+                <button type="button" id="scoreMode12" onclick="setScoreMode('percent')" class="px-3 py-1 rounded-md bg-skyEditorial text-obsidian transition-colors">Class 12 %</button>
+                <button type="button" id="scoreMode10" onclick="setScoreMode('cgpa10')" class="px-3 py-1 rounded-md text-white/75 hover:text-white transition-colors">CGPA / 10</button>
+                <button type="button" id="scoreMode4" onclick="setScoreMode('cgpa4')" class="px-3 py-1 rounded-md text-white/75 hover:text-white transition-colors">GPA / 4.0</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <input id="calcScoreSlider" type="range" min="50" max="100" step="0.5" value="85" class="flex-1 accent-skyEditorial" />
+              <div class="w-24 text-center px-3 py-2 rounded-xl bg-obsidian border border-white/20 font-bold text-base text-skyEditorial">
+                <span id="calcScoreDisplay">85%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Entrance Exam Tier (JEE/CUET/SAT/CAT/GRE)</label>
+              <select id="calcExamTier" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial">
+                <option value="0">Not Taken / Preparing</option>
+                <option value="1">Average (60–75th percentile)</option>
+                <option value="2" selected>Strong (76–90th percentile)</option>
+                <option value="3">Very Strong (91–97th percentile)</option>
+                <option value="4">Exceptional (98th+ / Top 2%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">English Proficiency</label>
+              <select id="calcEnglish" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial">
+                <option value="1">Basic / Preparing</option>
+                <option value="2">IELTS 6.0 – 6.5 / TOEFL 78–89</option>
+                <option value="3" selected>IELTS 7.0 – 7.5 / TOEFL 90–104</option>
+                <option value="4">IELTS 8.0+ / TOEFL 105+ / Native</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2.5">Achievements & Profile Boosters</label>
+            <div id="achievementChips" class="flex flex-wrap gap-2">
+              <button type="button" data-boost="9" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">Research Paper / Publication</button>
+              <button type="button" data-boost="8" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">Olympiad / Hackathon Winner</button>
+              <button type="button" data-boost="6" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">Leadership / Student Council</button>
+              <button type="button" data-boost="7" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">Internship / Work Experience</button>
+              <button type="button" data-boost="5" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">National Level Sports</button>
+              <button type="button" data-boost="4" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">NGO / Community Service</button>
+              <button type="button" data-boost="7" class="ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all">Standout Portfolio / Projects</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">SOP / Personal Essays</label>
+              <select id="calcSOP" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial">
+                <option value="1">Not Started</option>
+                <option value="2">Draft in Progress</option>
+                <option value="3" selected>Reviewed & Solid</option>
+                <option value="4">Compelling & Standout</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Letters of Recommendation (LOR)</label>
+              <select id="calcLOR" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/20 text-sm text-white focus:outline-none focus:border-skyEditorial">
+                <option value="1">Generic / Not Secured</option>
+                <option value="2">Moderate Academic LORs</option>
+                <option value="3" selected>Strong Faculty / Mentor LORs</option>
+                <option value="4">Glowing + Research/Industry LORs</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="calculateChances()" class="btn-pop w-full py-4 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-base transition-colors shadow-lg">Calculate My Admission Chances →</button>
+        </div>
+
+        <div class="lg:col-span-5 bg-white text-obsidian rounded-3xl p-6 sm:p-8 shadow-2xl reveal">
+          <div class="flex items-center justify-between border-b border-black/10 pb-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-obsidian/50">Estimated Probability</p>
+              <h3 id="calcTargetTitle" class="text-lg font-extrabold tracking-tight">IIT Bombay</h3>
+            </div>
+            <span id="calcTierBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-100 text-amber-800">Target</span>
+          </div>
+
+          <div class="my-6 flex flex-col items-center">
+            <div class="relative w-44 h-44">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#EFECE6" stroke-width="12" />
+                <circle id="gaugeRing" class="gauge-circle" cx="60" cy="60" r="50" fill="none" stroke="#C84B11" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="100" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="calcPercentDisplay" class="text-4xl font-extrabold tracking-tight">68%</span>
+                <span class="text-xs font-semibold text-obsidian/50">Estimated Odds</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs font-semibold">
+            <div><div class="flex justify-between mb-1"><span>Academics</span><span id="barAcadText">80%</span></div><div class="h-2 bg-black/10 rounded-full overflow-hidden"><div id="barAcad" class="h-full bg-terracotta rounded-full transition-all duration-700" style="width: 80%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Exam Readiness</span><span id="barExamText">70%</span></div><div class="h-2 bg-black/10 rounded-full overflow-hidden"><div id="barExam" class="h-full bg-sky-500 rounded-full transition-all duration-700" style="width: 70%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>English / Global Readiness</span><span id="barEngText">75%</span></div><div class="h-2 bg-black/10 rounded-full overflow-hidden"><div id="barEng" class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 75%"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Extracurriculars & Essays</span><span id="barProfileText">65%</span></div><div class="h-2 bg-black/10 rounded-full overflow-hidden"><div id="barProfile" class="h-full bg-indigo-500 rounded-full transition-all duration-700" style="width: 65%"></div></div></div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-black/10">
+            <h4 class="text-sm font-extrabold text-obsidian flex items-center gap-1.5"><span>⚡</span> Where to Work More & Improve</h4>
+            <ul id="improvementList" class="mt-2.5 space-y-2 text-xs text-obsidian/75 leading-relaxed"></ul>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-black/10">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-obsidian/55">Realistic Alternatives</h4>
+            <div id="altRecommendations" class="mt-2.5 space-y-2"></div>
+          </div>
+
+          <p class="mt-5 text-[11px] text-obsidian/45 leading-snug">Note: Percentages are indicative estimates based on typical admitted profiles and are not official guarantees.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GUIDE ===================== -->
+  <section id="guide" class="py-16 sm:py-24 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Step-by-Step Roadmap</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-obsidian mt-1">India vs. Study Abroad Admission Guide</h2>
+        <p class="mt-2 text-sm sm:text-base text-obsidian/65">Everything you need to know from entrance exams to counseling, SOPs, and student visas.</p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border border-black/5 shadow-sm reveal">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-10 h-10 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center font-extrabold">IN</span>
+            <div><h3 class="text-xl font-extrabold">India Admission Pathway</h3><p class="text-xs text-obsidian/55">IITs, NITs, IIMs, DU, AIIMS, NLUs & Private Universities</p></div>
+          </div>
+          <ol class="space-y-4 text-sm text-obsidian/80">
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-obsidian text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><div><strong>Choose Your Entrance Exam:</strong> JEE Main/Advanced (Engineering), CUET UG (Central Universities/DU), NEET UG (Medicine), CLAT (Law), CAT/XAT (MBA), GATE (M.Tech).</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-obsidian text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><div><strong>Check Board Eligibility:</strong> Most top institutes require 60%–75% in Class 12 (PCM/PCB/Commerce) or equivalent qualifying degree.</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-obsidian text-white text-xs font-bold flex items-center justify-center shrink-0">3</span><div><strong>Counseling & Seat Allotment:</strong> Register on JoSAA (IITs/NITs), CSAS (Delhi University), MCC (AIIMS/NEET), or institute-specific portals.</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-obsidian text-white text-xs font-bold flex items-center justify-center shrink-0">4</span><div><strong>Document Verification:</strong> Class 10 & 12 mark sheets, entrance scorecard, category certificate (if applicable), ID proof, and migration certificate.</div></li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border border-black/5 shadow-sm reveal">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold">GL</span>
+            <div><h3 class="text-xl font-extrabold">Study Abroad Pathway</h3><p class="text-xs text-obsidian/55">USA, UK, Canada, Germany, Europe, Australia & Singapore</p></div>
+          </div>
+          <ol class="space-y-4 text-sm text-obsidian/80">
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><div><strong>Standardized & English Tests:</strong> Take IELTS (6.5–7.5) or TOEFL (90–105+) plus SAT/ACT (UG) or GRE/GMAT (PG) where required.</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><div><strong>Build Your Application Dossier:</strong> Official transcripts, Statement of Purpose (SOP), 2–3 Letters of Recommendation (LORs), resume/CV, and portfolio (if applicable).</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0">3</span><div><strong>Apply via Official Portals:</strong> Common App (USA), UCAS (UK), Uni-Assist & APS Certificate (Germany), OUAC (Canada), or direct university portals.</div></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0">4</span><div><strong>Offer, Funding & Student Visa:</strong> Accept your offer (CAS/I-20/LOA), show proof of funds/scholarships, and apply for F-1 (USA), Student Route (UK), or National Visa (Europe).</div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-obsidian text-white/70 py-12 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 flex items-center justify-center rounded bg-white text-obsidian font-extrabold text-sm">C</span>
+        <span class="text-white font-bold">CampusOrbit</span>
+        <span class="text-xs text-white/40">• Global & Indian University Explorer</span>
+      </div>
+      <p class="text-xs text-white/45">Built with zero login required. 260+ real institutions curated for quick exploration.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== DETAIL PAGE ===================== -->
+  <div id="detailPage" class="hidden fixed inset-0 z-50 bg-cream overflow-y-auto">
+    <div class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-8 h-16 flex items-center justify-between">
+      <button onclick="closeDetailPage()" class="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-skyEditorial transition-colors"><span>←</span> Back to Directory</button>
+      <div class="flex items-center gap-3">
+        <button id="dpTopCalcBtn" class="px-4 py-2 rounded-lg bg-terracotta text-white text-xs font-bold hover:bg-terracottaDark transition-colors">Check My Odds %</button>
+      </div>
+    </div>
+
+    <section class="relative w-full min-h-[68vh] flex items-end bg-obsidian overflow-hidden">
+      <img id="dpImage" src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80" class="absolute inset-0 w-full h-full object-cover object-center" alt="University Campus" />
+      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 to-black/25"></div>
+      <div class="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-8 pb-12 sm:pb-16 pt-28 text-white">
+        <div class="flex flex-wrap items-center gap-2.5 mb-3">
+          <span id="dpCountryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-terracotta">India</span>
+          <span id="dpRankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm">Rank #118</span>
+          <span id="dpAcceptBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/85">Acceptance: 2%</span>
+        </div>
+        <h2 id="dpTitle" class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">University Name</h2>
+        <p id="dpLocation" class="mt-2 text-sm sm:text-base text-white/80">City, Country • Category</p>
+        <p class="mt-6 text-xs uppercase tracking-widest text-white/60 font-semibold animate-bounce">↓ Scroll down for courses, eligibility, scholarships & roadmap</p>
+      </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm"><p class="text-xs font-bold uppercase text-obsidian/45">Min Class 12 %</p><p id="dpMinPct" class="text-2xl font-extrabold text-obsidian mt-1">75%</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm"><p class="text-xs font-bold uppercase text-obsidian/45">Min CGPA / 10</p><p id="dpMinCgpa" class="text-2xl font-extrabold text-obsidian mt-1">8.0</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm"><p class="text-xs font-bold uppercase text-obsidian/45">Est. Tuition</p><p id="dpTuition" class="text-xl font-extrabold text-obsidian mt-1">₹2.3L/yr</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm"><p class="text-xs font-bold uppercase text-obsidian/45">Intake Deadline</p><p id="dpDeadline" class="text-xl font-extrabold text-obsidian mt-1">May–Jun</p></div>
+      </div>
+
+      <section class="bg-white rounded-3xl p-7 sm:p-9 border border-black/5 shadow-sm">
+        <h3 class="text-2xl font-extrabold text-obsidian">Popular Courses & Programs</h3>
+        <p class="text-sm text-obsidian/60 mt-1">Key undergraduate & postgraduate tracks offered at this institution.</p>
+        <div id="dpCoursesList" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <section class="bg-white rounded-3xl p-7 sm:p-9 border border-black/5 shadow-sm space-y-5">
+        <h3 class="text-2xl font-extrabold text-obsidian">Eligibility & Entrance Requirements</h3>
+        <p id="dpEligibilitySummary" class="text-sm sm:text-base text-obsidian/80 leading-relaxed"></p>
+        <div><p class="text-xs font-bold uppercase tracking-wider text-obsidian/50 mb-2.5">Accepted Exams</p><div id="dpExamsList" class="flex flex-wrap gap-2"></div></div>
+      </section>
+
+      <section class="bg-white rounded-3xl p-7 sm:p-9 border border-black/5 shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Cutoff Estimates</span>
+          <h3 class="text-2xl font-extrabold text-obsidian mt-1">Target Exam Marks, Ranks & Course Cutoffs</h3>
+          <p class="text-sm text-obsidian/60 mt-1">Approximate marks, percentiles, or ranks needed to unlock specific courses at this university.</p>
+        </div>
+        <div id="dpCutoffsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <p class="text-[11px] text-obsidian/45 leading-snug">Note: Cutoffs vary yearly by category (General/OBC/SC/ST/EWS), round, and applicant pool. Always verify the latest official closing ranks on the counseling portal.</p>
+      </section>
+
+      <section class="bg-terracotta/5 border border-terracotta/20 rounded-3xl p-7 sm:p-9">
+        <h3 class="text-2xl font-extrabold text-terracotta">Scholarships & Financial Aid</h3>
+        <p id="dpScholarships" class="mt-3 text-sm sm:text-base text-obsidian/80 leading-relaxed"></p>
+      </section>
+
+      <section class="bg-white rounded-3xl p-7 sm:p-9 border border-black/5 shadow-sm">
+        <h3 class="text-2xl font-extrabold text-obsidian">Step-by-Step Admission Process</h3>
+        <ol id="dpStepsList" class="mt-5 space-y-4"></ol>
+      </section>
+
+      <section class="bg-obsidian text-white rounded-3xl p-7 sm:p-9">
+        <h3 class="text-2xl font-extrabold text-skyEditorial">Don't Have Some of These Requirements? Here's How to Get Them</h3>
+        <p class="text-sm text-white/70 mt-1">Practical action plan if you are missing an exam, English score, documents, or profile strength.</p>
+        <div id="dpMissingGuide" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
+      </section>
+
+      <section class="bg-white rounded-3xl p-8 sm:p-10 border border-black/5 shadow-sm text-center">
+        <h3 class="text-2xl font-extrabold text-obsidian">Ready to Apply?</h3>
+        <p class="text-sm text-obsidian/65 mt-2 max-w-xl mx-auto">Verify the latest fee structure, syllabus, and application portal directly on the university's official website.</p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+          <a id="dpOfficialLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-pop inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-terracotta text-white font-bold text-sm hover:bg-terracottaDark transition-colors shadow-lg">Visit Official University Website ↗</a>
+          <button id="dpBottomCalcBtn" class="btn-pop px-7 py-3.5 rounded-xl bg-obsidian text-white font-bold text-sm hover:bg-skyEditorial hover:text-obsidian transition-colors">Calculate My Chances</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // ===== IMAGE PLACEHOLDER & FALLBACKS =====
+    const PLACEHOLDER_IMAGE = "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80";
+
+    const FALLBACK_CAMPUS_IMAGES = [
+      "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1200&q=80"
+    ];
+
+    // ===== BUILD UNIVERSITY OBJECT =====
+    function buildUni(id, name, country, region, city, worldRank, category, minPct, acceptRate, tuition, exams, deadline) {
+      const minCGPA = Number(((minPct / 100) * 9.5 + 0.5).toFixed(1));
+      const examList = Array.isArray(exams) ? exams : (exams ? [String(exams)] : ['Merit / Entrance']);
+      const officialWebsite = `https://www.google.com/search?q=${encodeURIComponent(name + ' official website')}`;
+      const coursesByCategory = {
+        'Engineering': ['B.Tech / B.E. Core Engineering', 'Computer & Electronics Engg.', 'Mechanical & Aerospace', 'M.Tech / M.S. Specializations', 'Robotics & Automation', 'Data Engineering'],
+        'Computer Science': ['B.S. / B.Tech Computer Science', 'Artificial Intelligence & ML', 'Cybersecurity & Networks', 'Data Science & Analytics', 'Software Engineering', 'M.S. Computing'],
+        'Business': ['BBA / B.Com (Hons)', 'MBA / PGDM Management', 'Finance & Accounting', 'Economics & Analytics', 'Marketing & Strategy', 'Entrepreneurship'],
+        'Medicine': ['MBBS / MD Medicine', 'Biomedical Sciences', 'Public Health (MPH)', 'Pharmacy & Pharmacology', 'Clinical Research', 'Biotechnology'],
+        'Law': ['BA LLB / LLB (Hons)', 'LLM International Law', 'Corporate & Tax Law', 'Constitutional Law', 'Intellectual Property Law', 'Human Rights Law'],
+        'Sciences': ['B.Sc / B.S. Physics', 'Chemistry & Materials', 'Pure & Applied Mathematics', 'Biological Sciences', 'Earth & Environmental Science', 'M.Sc / Ph.D. Research'],
+        'Arts & Humanities': ['B.A. Economics & Policy', 'Psychology & Cognitive Sci.', 'Media & Communication', 'Design & Architecture', 'History & International Rel.', 'Literature & Philosophy'],
+        'Multidisciplinary': ['Liberal Arts & Sciences', 'Computer Science & AI', 'Business & Economics', 'Engineering & Technology', 'Natural Sciences', 'Law & Public Policy']
+      };
+      const courses = coursesByCategory[category] || coursesByCategory['Multidisciplinary'];
+      return {
+        id, name, country, region, city, worldRank, category,
+        minPercentage: minPct,
+        minCGPA: Math.min(minCGPA, 9.6),
+        acceptanceRate: acceptRate,
+        tuition,
+        exams: examList,
+        deadlines: deadline,
+        courses,
+        website: officialWebsite,
+        scholarships: country === 'India'
+          ? 'Merit-cum-Means scholarships, institute fee waivers, and national education grants available for top rankers.'
+          : 'Merit scholarships, graduate assistantships, and need-based international financial aid available.',
+        image: FALLBACK_CAMPUS_IMAGES[id % FALLBACK_CAMPUS_IMAGES.length],
+        eligibilitySummary: `Requires a minimum of ${minPct}% in Class 12 (or ${Math.min(minCGPA, 9.6)}/10 CGPA equivalent) in relevant subjects for ${category}. Competitive applicants also hold strong entrance scores (${examList.join(', ')}).`,
+        admissionSteps: country === 'India'
+          ? [
+              `Check academic eligibility (${minPct}%+ in Class 12 / equivalent) for ${name}.`,
+              `Register and appear for required entrance exam(s): ${examList.join(' / ')}.`,
+              `Submit counseling/application form (JoSAA / CSAS / MCC / Institute Portal).`,
+              `Participate in seat allotment, interview/GD (if applicable), and document verification.`,
+              `Confirm admission by paying semester fees and completing enrollment.`
+            ]
+          : [
+              `Verify academic equivalency (${minPct}%+ / ${Math.min(minCGPA, 9.6)} CGPA) and prerequisite courses.`,
+              `Complete required tests: ${examList.join(', ')}.`,
+              `Prepare SOP, 2–3 LORs, official transcripts, CV, and apply via official portal by ${deadline}.`,
+              `Receive offer letter (conditional/unconditional) and apply for scholarships.`,
+              `Complete financial proof, student visa application, and pre-departure onboarding.`
+            ]
+      };
+    }
+
+    // ===== 260+ REAL UNIVERSITIES =====
+    const SEED_DATA = [
+      // === INDIA (63) ===
+      ['IIT Bombay','India','India','Mumbai',118,'Engineering',75,2,'₹2.3L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Delhi','India','India','New Delhi',150,'Engineering',75,2,'₹2.3L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Madras','India','India','Chennai',227,'Engineering',75,2,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Kanpur','India','India','Kanpur',263,'Engineering',75,3,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Kharagpur','India','India','Kharagpur',222,'Engineering',75,3,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Roorkee','India','India','Roorkee',335,'Engineering',75,3,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Guwahati','India','India','Guwahati',344,'Engineering',75,4,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Hyderabad','India','India','Hyderabad',420,'Computer Science',75,4,'₹2.3L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT (BHU) Varanasi','India','India','Varanasi',530,'Engineering',75,4,'₹2.1L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Indore','India','India','Indore',477,'Engineering',75,4,'₹2.3L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Gandhinagar','India','India','Gandhinagar',590,'Engineering',75,5,'₹2.4L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Ropar','India','India','Rupnagar',620,'Engineering',75,5,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Patna','India','India','Patna',650,'Computer Science',75,5,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIT Jodhpur','India','India','Jodhpur',680,'Engineering',75,6,'₹2.2L/yr',['JEE Advanced','GATE'],'May–Jun'],
+      ['IIM Ahmedabad','India','India','Ahmedabad',55,'Business',85,1,'₹25L total',['CAT','GMAT'],'Nov–Jan'],
+      ['IIM Bangalore','India','India','Bengaluru',62,'Business',85,1,'₹24.5L total',['CAT','GMAT'],'Nov–Jan'],
+      ['IIM Calcutta','India','India','Kolkata',68,'Business',85,1,'₹27L total',['CAT','GMAT'],'Nov–Jan'],
+      ['IIM Lucknow','India','India','Lucknow',180,'Business',80,2,'₹20.7L total',['CAT'],'Nov–Jan'],
+      ['IIM Kozhikode','India','India','Kozhikode',210,'Business',80,2,'₹20.5L total',['CAT'],'Nov–Jan'],
+      ['IIM Indore','India','India','Indore',240,'Business',80,2,'₹21L total',['CAT','IPMAT'],'Nov–Jan'],
+      ['IISc Bengaluru','India','India','Bengaluru',211,'Sciences',80,2,'₹30K/yr',['JEE Advanced','GATE','IAT'],'Apr–May'],
+      ['AIIMS New Delhi','India','India','New Delhi',120,'Medicine',85,1,'₹5.8K/yr',['NEET UG'],'May'],
+      ['NIT Tiruchirappalli','India','India','Tiruchirappalli',580,'Engineering',75,5,'₹1.7L/yr',['JEE Main'],'Jun'],
+      ['NIT Surathkal','India','India','Mangaluru',610,'Engineering',75,6,'₹1.7L/yr',['JEE Main'],'Jun'],
+      ['NIT Warangal','India','India','Warangal',640,'Engineering',75,6,'₹1.7L/yr',['JEE Main'],'Jun'],
+      ['NIT Rourkela','India','India','Rourkela',700,'Engineering',75,7,'₹1.6L/yr',['JEE Main'],'Jun'],
+      ['NIT Calicut','India','India','Kozhikode',750,'Engineering',75,8,'₹1.6L/yr',['JEE Main'],'Jun'],
+      ['MNIT Jaipur','India','India','Jaipur',820,'Engineering',75,9,'₹1.6L/yr',['JEE Main'],'Jun'],
+      ['SRCC (Delhi University)','India','India','New Delhi',320,'Business',95,2,'₹30K/yr',['CUET UG'],'May–Jun'],
+      ['St. Stephen\'s College (DU)','India','India','New Delhi',340,'Arts & Humanities',94,3,'₹45K/yr',['CUET UG'],'May–Jun'],
+      ['Hindu College (DU)','India','India','New Delhi',360,'Sciences',93,4,'₹28K/yr',['CUET UG'],'May–Jun'],
+      ['Hansraj College (DU)','India','India','New Delhi',390,'Sciences',92,5,'₹26K/yr',['CUET UG'],'May–Jun'],
+      ['LSR College (DU)','India','India','New Delhi',370,'Arts & Humanities',94,4,'₹25K/yr',['CUET UG'],'May–Jun'],
+      ['Jawaharlal Nehru University (JNU)','India','India','New Delhi',520,'Arts & Humanities',70,8,'₹1K/yr',['CUET UG/PG'],'Apr–May'],
+      ['Banaras Hindu University (BHU)','India','India','Varanasi',550,'Multidisciplinary',70,10,'₹15K/yr',['CUET UG/PG'],'Apr–May'],
+      ['BITS Pilani','India','India','Pilani',610,'Engineering',75,6,'₹5.4L/yr',['BITSAT'],'Apr–May'],
+      ['IIIT Hyderabad','India','India','Hyderabad',590,'Computer Science',80,4,'₹4L/yr',['JEE Main','UGEE'],'Apr–May'],
+      ['IIIT Bangalore','India','India','Bengaluru',760,'Computer Science',75,7,'₹4.5L/yr',['JEE Main','GATE'],'May'],
+      ['NLSIU Bengaluru','India','India','Bengaluru',180,'Law',75,2,'₹3.5L/yr',['CLAT'],'Dec'],
+      ['NLU Delhi','India','India','New Delhi',220,'Law',75,2,'₹3.1L/yr',['AILET'],'Dec'],
+      ['NALSAR Hyderabad','India','India','Hyderabad',250,'Law',75,3,'₹2.9L/yr',['CLAT'],'Dec'],
+      ['IIFT Delhi','India','India','New Delhi',340,'Business',75,3,'₹21L total',['CAT'],'Nov'],
+      ['XLRI Jamshedpur','India','India','Jamshedpur',310,'Business',75,3,'₹27L total',['XAT'],'Jan'],
+      ['FMS Delhi','India','India','New Delhi',290,'Business',80,1,'₹2.3L total',['CAT'],'Nov'],
+      ['SPJIMR Mumbai','India','India','Mumbai',330,'Business',75,4,'₹24L total',['CAT','GMAT'],'Nov'],
+      ['Ashoka University','India','India','Sonipat',640,'Arts & Humanities',82,18,'₹9.5L/yr',['AAT','SAT','CUET'],'Jan–May'],
+      ['Shiv Nadar University','India','India','Greater Noida',780,'Multidisciplinary',75,22,'₹4L/yr',['SNUSAT','JEE Main'],'May'],
+      ['Symbiosis International University','India','India','Pune',810,'Business',65,25,'₹4.5L/yr',['SET','SNAP'],'Dec–Apr'],
+      ['Christ University','India','India','Bengaluru',830,'Multidisciplinary',65,30,'₹2.2L/yr',['CUET (Christ)'],'Mar–May'],
+      ['Manipal Academy (MAHE)','India','India','Manipal',740,'Engineering',65,28,'₹4.2L/yr',['MET'],'Apr–May'],
+      ['VIT Vellore','India','India','Vellore',760,'Computer Science',65,32,'₹1.98L/yr',['VITEEE'],'Apr'],
+      ['SRM Institute of Science & Tech','India','India','Chennai',860,'Engineering',60,40,'₹3.5L/yr',['SRMJEEE'],'Apr–Jun'],
+      ['Jadavpur University','India','India','Kolkata',720,'Engineering',75,9,'₹10K/yr',['WBJEE'],'Apr'],
+      ['Anna University','India','India','Chennai',427,'Engineering',70,12,'₹50K/yr',['TNEA','TANCET'],'May–Jun'],
+      ['University of Calcutta','India','India','Kolkata',880,'Sciences',65,18,'₹12K/yr',['CUET','Merit'],'Jun'],
+      ['University of Mumbai','India','India','Mumbai',920,'Multidisciplinary',65,25,'₹15K/yr',['Merit','MH-CET'],'Jun'],
+      ['Savitribai Phule Pune University','India','India','Pune',631,'Multidisciplinary',65,22,'₹20K/yr',['OEE','CUET'],'May–Jun'],
+      ['Aligarh Muslim University (AMU)','India','India','Aligarh',890,'Multidisciplinary',60,15,'₹20K/yr',['AMUEEE','CUET'],'Apr'],
+      ['Jamia Millia Islamia','India','India','New Delhi',840,'Multidisciplinary',65,14,'₹16K/yr',['JMI Entrance','CUET'],'Apr'],
+      ['IISER Pune','India','India','Pune',540,'Sciences',75,6,'₹90K/yr',['IAT'],'May'],
+      ['IISER Kolkata','India','India','Kolkata',620,'Sciences',75,8,'₹90K/yr',['IAT'],'May'],
+      ['NID Ahmedabad','India','India','Ahmedabad',280,'Arts & Humanities',65,5,'₹4.2L/yr',['NID DAT'],'Jan'],
+      ['NIFT Delhi','India','India','New Delhi',320,'Arts & Humanities',60,8,'₹3.1L/yr',['NIFT Exam'],'Feb'],
+
+      // === USA (46) ===
+      ['Harvard University','USA','USA','Cambridge, MA',4,'Multidisciplinary',96,3,'$57,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 1'],
+      ['Stanford University','USA','USA','Stanford, CA',6,'Computer Science',96,4,'$62,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 5'],
+      ['MIT','USA','USA','Cambridge, MA',1,'Engineering',97,4,'$60,000/yr',['SAT/ACT','TOEFL'],'Jan 4'],
+      ['Caltech','USA','USA','Pasadena, CA',10,'Sciences',96,3,'$61,000/yr',['SAT/ACT','TOEFL'],'Jan 3'],
+      ['Princeton University','USA','USA','Princeton, NJ',17,'Sciences',95,4,'$59,700/yr',['SAT/ACT','TOEFL'],'Jan 1'],
+      ['Yale University','USA','USA','New Haven, CT',23,'Law',95,5,'$64,700/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 2'],
+      ['Columbia University','USA','USA','New York, NY',34,'Business',94,4,'$68,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 1'],
+      ['University of Chicago','USA','USA','Chicago, IL',21,'Business',94,5,'$64,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 2'],
+      ['UPenn (Wharton)','USA','USA','Philadelphia, PA',11,'Business',95,6,'$66,000/yr',['SAT/ACT','TOEFL'],'Jan 5'],
+      ['Cornell University','USA','USA','Ithaca, NY',16,'Engineering',92,8,'$65,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 2'],
+      ['Duke University','USA','USA','Durham, NC',61,'Medicine',93,6,'$63,500/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 4'],
+      ['Johns Hopkins University','USA','USA','Baltimore, MD',32,'Medicine',94,7,'$63,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 2'],
+      ['Northwestern University','USA','USA','Evanston, IL',50,'Business',92,7,'$65,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 3'],
+      ['Brown University','USA','USA','Providence, RI',79,'Arts & Humanities',93,5,'$65,600/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 5'],
+      ['Dartmouth College','USA','USA','Hanover, NH',243,'Business',92,6,'$64,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 2'],
+      ['Vanderbilt University','USA','USA','Nashville, TN',248,'Multidisciplinary',91,6,'$62,000/yr',['SAT/ACT','TOEFL'],'Jan 1'],
+      ['Rice University','USA','USA','Houston, TX',141,'Engineering',92,8,'$58,000/yr',['SAT/ACT','TOEFL'],'Jan 4'],
+      ['Washington University in St. Louis','USA','USA','St. Louis, MO',176,'Medicine',90,12,'$62,000/yr',['SAT/ACT','TOEFL'],'Jan 3'],
+      ['University of Notre Dame','USA','USA','Notre Dame, IN',316,'Business',90,12,'$62,500/yr',['SAT/ACT','TOEFL'],'Jan 1'],
+      ['Emory University','USA','USA','Atlanta, GA',196,'Medicine',89,11,'$60,000/yr',['SAT/ACT','TOEFL'],'Jan 1'],
+      ['Georgetown University','USA','USA','Washington, D.C.',301,'Law',90,12,'$65,000/yr',['SAT/ACT','TOEFL'],'Jan 10'],
+      ['Carnegie Mellon University','USA','USA','Pittsburgh, PA',58,'Computer Science',94,11,'$63,800/yr',['SAT/ACT','TOEFL'],'Jan 3'],
+      ['UC Berkeley','USA','USA','Berkeley, CA',12,'Computer Science',92,11,'$48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['UCLA','USA','USA','Los Angeles, CA',42,'Multidisciplinary',91,9,'$46,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['University of Michigan','USA','USA','Ann Arbor, MI',44,'Engineering',89,18,'$58,000/yr',['SAT/ACT','TOEFL'],'Feb 1'],
+      ['University of Virginia','USA','USA','Charlottesville, VA',297,'Business',87,16,'$56,000/yr',['SAT/ACT','TOEFL'],'Jan 5'],
+      ['UNC Chapel Hill','USA','USA','Chapel Hill, NC',155,'Sciences',87,17,'$39,000/yr',['SAT/ACT','TOEFL'],'Jan 15'],
+      ['Georgia Tech','USA','USA','Atlanta, GA',114,'Engineering',90,16,'$33,000/yr',['SAT/ACT','TOEFL'],'Jan 4'],
+      ['UT Austin','USA','USA','Austin, TX',66,'Computer Science',88,29,'$42,000/yr',['SAT/ACT','TOEFL'],'Dec 1'],
+      ['New York University (NYU)','USA','USA','New York, NY',43,'Business',88,8,'$60,400/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 5'],
+      ['USC','USA','USA','Los Angeles, CA',125,'Arts & Humanities',88,10,'$68,000/yr',['SAT/ACT','TOEFL'],'Jan 15'],
+      ['UC San Diego','USA','USA','San Diego, CA',72,'Computer Science',87,25,'$48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['UC Santa Barbara','USA','USA','Santa Barbara, CA',178,'Sciences',84,28,'$48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['UC Davis','USA','USA','Davis, CA',130,'Sciences',83,37,'$48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['UC Irvine','USA','USA','Irvine, CA',307,'Computer Science',83,26,'$48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['UIUC','USA','USA','Champaign, IL',69,'Engineering',85,43,'$36,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 5'],
+      ['Purdue University','USA','USA','West Lafayette, IN',89,'Engineering',82,50,'$29,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 15'],
+      ['University of Washington','USA','USA','Seattle, WA',76,'Computer Science',84,42,'$42,000/yr',['IELTS/TOEFL'],'Nov 15'],
+      ['Boston University','USA','USA','Boston, MA',108,'Business',84,11,'$64,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 4'],
+      ['Northeastern University','USA','USA','Boston, MA',396,'Computer Science',84,6,'$62,000/yr',['SAT/ACT','IELTS/TOEFL'],'Jan 1'],
+      ['Arizona State University','USA','USA','Tempe, AZ',200,'Engineering',72,88,'$32,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['Penn State University','USA','USA','State College, PA',89,'Engineering',78,55,'$40,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['Ohio State University','USA','USA','Columbus, OH',208,'Business',78,51,'$38,000/yr',['IELTS/TOEFL'],'Feb 1'],
+      ['University of Florida','USA','USA','Gainesville, FL',215,'Sciences',82,23,'$29,000/yr',['SAT/ACT','TOEFL'],'Nov 1'],
+      ['Texas A&M University','USA','USA','College Station, TX',154,'Engineering',78,63,'$40,000/yr',['SAT/ACT','TOEFL'],'Dec 1'],
+      ['University of Wisconsin–Madison','USA','USA','Madison, WI',116,'Sciences',82,43,'$40,000/yr',['IELTS/TOEFL'],'Feb 1'],
+
+      // === UK (30) ===
+      ['University of Oxford','UK','UK','Oxford',3,'Multidisciplinary',95,14,'£39,000/yr',['UCAS','MAT/TSA','IELTS'],'Oct 15'],
+      ['University of Cambridge','UK','UK','Cambridge',5,'Sciences',95,16,'£39,000/yr',['UCAS','TMUA/ESAT','IELTS'],'Oct 15'],
+      ['Imperial College London','UK','UK','London',2,'Engineering',92,11,'£41,000/yr',['UCAS','IELTS/TOEFL'],'Jan 29'],
+      ['UCL','UK','UK','London',9,'Multidisciplinary',90,29,'£32,000/yr',['UCAS','IELTS/TOEFL'],'Jan 29'],
+      ['LSE','UK','UK','London',50,'Business',91,9,'£27,000/yr',['UCAS','TMUA','IELTS'],'Jan 29'],
+      ['University of Edinburgh','UK','UK','Edinburgh',27,'Computer Science',88,33,'£34,800/yr',['UCAS','IELTS'],'Jan 29'],
+      ['King\'s College London','UK','UK','London',40,'Law',86,20,'£33,000/yr',['UCAS','LNAT','IELTS'],'Jan 29'],
+      ['University of Manchester','UK','UK','Manchester',34,'Engineering',85,42,'£31,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Bristol','UK','UK','Bristol',54,'Engineering',85,45,'£29,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Warwick','UK','UK','Coventry',69,'Business',86,38,'£31,600/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Glasgow','UK','UK','Glasgow',78,'Medicine',82,48,'£28,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Durham University','UK','UK','Durham',89,'Law',85,41,'£27,500/yr',['UCAS','LNAT','IELTS'],'Jan 29'],
+      ['University of Sheffield','UK','UK','Sheffield',105,'Engineering',80,55,'£26,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Birmingham','UK','UK','Birmingham',80,'Business',80,52,'£27,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Leeds','UK','UK','Leeds',82,'Multidisciplinary',80,54,'£26,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Nottingham','UK','UK','Nottingham',108,'Sciences',79,56,'£26,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Southampton','UK','UK','Southampton',80,'Engineering',80,50,'£27,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of St Andrews','UK','UK','St Andrews',104,'Arts & Humanities',88,35,'£30,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of York','UK','UK','York',184,'Sciences',78,58,'£24,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Exeter','UK','UK','Exeter',169,'Business',78,58,'£25,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Queen Mary University of London','UK','UK','London',120,'Law',79,52,'£28,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Lancaster University','UK','UK','Lancaster',141,'Business',77,55,'£24,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Bath','UK','UK','Bath',150,'Engineering',84,38,'£28,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Reading','UK','UK','Reading',172,'Business',72,65,'£23,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Liverpool','UK','UK','Liverpool',165,'Medicine',76,60,'£25,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Cardiff University','UK','UK','Cardiff',186,'Multidisciplinary',75,62,'£24,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Queen\'s University Belfast','UK','UK','Belfast',206,'Sciences',74,64,'£22,000/yr',['UCAS','IELTS'],'Jan 29'],
+      ['Newcastle University','UK','UK','Newcastle',129,'Medicine',77,58,'£25,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Aberdeen','UK','UK','Aberdeen',236,'Sciences',72,68,'£22,500/yr',['UCAS','IELTS'],'Jan 29'],
+      ['University of Sussex','UK','UK','Brighton',246,'Arts & Humanities',73,65,'£23,000/yr',['UCAS','IELTS'],'Jan 29'],
+
+      // === CANADA (20) ===
+      ['University of Toronto','Canada','Canada','Toronto',25,'Computer Science',88,43,'CAD $61,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['McGill University','Canada','Canada','Montreal',29,'Medicine',89,38,'CAD $45,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of British Columbia','Canada','Canada','Vancouver',38,'Engineering',86,52,'CAD $47,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of Waterloo','Canada','Canada','Waterloo',115,'Computer Science',90,53,'CAD $66,000/yr',['IELTS/TOEFL'],'Feb 1'],
+      ['McMaster University','Canada','Canada','Hamilton',176,'Medicine',84,58,'CAD $44,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of Alberta','Canada','Canada','Edmonton',96,'Engineering',80,58,'CAD $33,000/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['Université de Montréal','Canada','Canada','Montreal',159,'Sciences',80,45,'CAD $28,000/yr',['French/IELTS'],'Feb 1'],
+      ['Western University','Canada','Canada','London, ON',120,'Business',83,58,'CAD $42,000/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['Queen\'s University','Canada','Canada','Kingston',193,'Business',84,42,'CAD $55,000/yr',['IELTS/TOEFL'],'Feb 1'],
+      ['University of Calgary','Canada','Canada','Calgary',198,'Engineering',78,60,'CAD $29,000/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['University of Ottawa','Canada','Canada','Ottawa',189,'Law',77,65,'CAD $39,000/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['Simon Fraser University','Canada','Canada','Burnaby',319,'Computer Science',79,59,'CAD $35,000/yr',['IELTS/TOEFL'],'Jan 31'],
+      ['Dalhousie University','Canada','Canada','Halifax',275,'Sciences',75,65,'CAD $31,000/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['York University','Canada','Canada','Toronto',362,'Business',74,70,'CAD $34,000/yr',['IELTS/TOEFL'],'May 1'],
+      ['University of Victoria','Canada','Canada','Victoria',349,'Engineering',76,63,'CAD $32,000/yr',['IELTS/TOEFL'],'Feb 28'],
+      ['Carleton University','Canada','Canada','Ottawa',550,'Engineering',73,72,'CAD $31,000/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['Concordia University','Canada','Canada','Montreal',415,'Computer Science',73,75,'CAD $30,000/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['Toronto Metropolitan University','Canada','Canada','Toronto',700,'Business',72,76,'CAD $35,000/yr',['IELTS/TOEFL'],'Feb 1'],
+      ['University of Manitoba','Canada','Canada','Winnipeg',660,'Sciences',70,74,'CAD $21,000/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['University of Saskatchewan','Canada','Canada','Saskatoon',340,'Sciences',70,72,'CAD $24,000/yr',['IELTS/TOEFL'],'May 1'],
+
+      // === AUSTRALIA & NEW ZEALAND (18) ===
+      ['University of Melbourne','Australia','Australia','Melbourne',13,'Multidisciplinary',85,70,'AUD $48,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['University of Sydney','Australia','Australia','Sydney',18,'Business',83,70,'AUD $52,000/yr',['IELTS/TOEFL'],'Dec 1'],
+      ['UNSW Sydney','Australia','Australia','Sydney',19,'Engineering',84,65,'AUD $50,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['Australian National University','Australia','Australia','Canberra',30,'Sciences',82,62,'AUD $47,000/yr',['IELTS/TOEFL'],'Dec 15'],
+      ['Monash University','Australia','Australia','Melbourne',37,'Medicine',80,68,'AUD $46,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['University of Queensland','Australia','Australia','Brisbane',40,'Sciences',79,70,'AUD $45,000/yr',['IELTS/TOEFL'],'Nov 30'],
+      ['University of Western Australia','Australia','Australia','Perth',77,'Engineering',75,72,'AUD $42,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['University of Adelaide','Australia','Australia','Adelaide',82,'Medicine',75,75,'AUD $43,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['UTS Sydney','Australia','Australia','Sydney',88,'Computer Science',73,75,'AUD $44,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['Macquarie University','Australia','Australia','Sydney',133,'Business',72,78,'AUD $40,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['RMIT University','Australia','Australia','Melbourne',123,'Arts & Humanities',70,80,'AUD $38,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['Deakin University','Australia','Australia','Melbourne',197,'Multidisciplinary',68,82,'AUD $36,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['Curtin University','Australia','Australia','Perth',174,'Engineering',68,80,'AUD $35,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['QUT Brisbane','Australia','Australia','Brisbane',213,'Computer Science',68,80,'AUD $37,000/yr',['IELTS/TOEFL'],'Rolling'],
+      ['University of Auckland','Australia','New Zealand','Auckland',65,'Multidisciplinary',76,68,'NZD $38,000/yr',['IELTS/TOEFL'],'Dec 8'],
+      ['University of Otago','Australia','New Zealand','Dunedin',214,'Medicine',72,75,'NZD $36,000/yr',['IELTS/TOEFL'],'Dec 10'],
+      ['Victoria Univ of Wellington','Australia','New Zealand','Wellington',244,'Law',70,78,'NZD $33,000/yr',['IELTS/TOEFL'],'Dec 1'],
+      ['University of Canterbury','Australia','New Zealand','Christchurch',261,'Engineering',70,78,'NZD $35,000/yr',['IELTS/TOEFL'],'Dec 1'],
+
+      // === GERMANY & EUROPE (44) ===
+      ['TU Munich (TUM)','Germany','Germany','Munich',28,'Engineering',85,18,'€0–€6,000/yr',['APS','TestAS','IELTS/German'],'May 31'],
+      ['LMU Munich','Germany','Germany','Munich',59,'Sciences',83,22,'€0 tuition',['APS','IELTS/TestDaF'],'Jul 15'],
+      ['Heidelberg University','Germany','Germany','Heidelberg',84,'Medicine',84,20,'€1,500/sem',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['KIT Karlsruhe','Germany','Germany','Karlsruhe',102,'Engineering',80,25,'€1,500/sem',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['RWTH Aachen University','Germany','Germany','Aachen',99,'Engineering',80,22,'€0 tuition',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['TU Berlin','Germany','Germany','Berlin',147,'Computer Science',78,28,'€0 tuition',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['Humboldt University of Berlin','Germany','Germany','Berlin',126,'Arts & Humanities',79,25,'€0 tuition',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['Freie Universität Berlin','Germany','Germany','Berlin',97,'Multidisciplinary',78,26,'€0 tuition',['APS','TestDaF/IELTS'],'Jul 15'],
+      ['University of Mannheim','Germany','Germany','Mannheim',450,'Business',80,24,'€1,500/sem',['GMAT','IELTS'],'May 15'],
+      ['Frankfurt School of Finance','Germany','Germany','Frankfurt',390,'Business',82,25,'€16,000/yr',['SAT/GMAT','IELTS'],'May 31'],
+      ['University of Bonn','Germany','Germany','Bonn',227,'Sciences',78,30,'€0 tuition',['APS','IELTS'],'Jul 15'],
+      ['University of Hamburg','Germany','Germany','Hamburg',191,'Multidisciplinary',76,32,'€0 tuition',['APS','IELTS'],'Jul 15'],
+      ['TU Dresden','Germany','Germany','Dresden',234,'Engineering',76,34,'€0 tuition',['APS','IELTS'],'Jul 15'],
+      ['ETH Zurich','Europe','Switzerland','Zurich',7,'Engineering',94,10,'CHF 1,460/yr',['IELTS/German'],'Dec 15'],
+      ['EPFL','Europe','Switzerland','Lausanne',26,'Computer Science',92,15,'CHF 1,460/yr',['IELTS/French'],'Apr 30'],
+      ['University of Zurich','Europe','Switzerland','Zurich',109,'Medicine',86,25,'CHF 1,480/yr',['IELTS/German'],'Apr 30'],
+      ['TU Delft','Europe','Netherlands','Delft',49,'Engineering',85,32,'€18,750/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of Amsterdam','Europe','Netherlands','Amsterdam',55,'Business',82,35,'€14,500/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['Leiden University','Europe','Netherlands','Leiden',141,'Law',79,40,'€14,000/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['Utrecht University','Europe','Netherlands','Utrecht',105,'Sciences',80,38,'€15,000/yr',['IELTS/TOEFL'],'Apr 1'],
+      ['Eindhoven Univ of Tech','Europe','Netherlands','Eindhoven',136,'Engineering',80,38,'€14,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['KU Leuven','Europe','Belgium','Leuven',63,'Engineering',82,36,'€6,600/yr',['IELTS/TOEFL'],'Mar 1'],
+      ['Sorbonne University','Europe','France','Paris',63,'Sciences',83,22,'€2,800/yr',['French/IELTS'],'Mar'],
+      ['Sciences Po Paris','Europe','France','Paris',242,'Law',88,12,'€14,000/yr',['IELTS/French'],'Apr'],
+      ['HEC Paris','Europe','France','Jouy-en-Josas',35,'Business',88,10,'€24,000/yr',['GMAT/SAT','IELTS'],'Jan–Apr'],
+      ['École Polytechnique','Europe','France','Palaiseau',46,'Engineering',92,10,'€15,000/yr',['IELTS/Math Test'],'Mar'],
+      ['KTH Royal Institute','Europe','Sweden','Stockholm',74,'Engineering',83,28,'SEK 155,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['Karolinska Institutet','Europe','Sweden','Stockholm',48,'Medicine',88,14,'SEK 180,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['Lund University','Europe','Sweden','Lund',75,'Multidisciplinary',80,32,'SEK 140,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of Copenhagen','Europe','Denmark','Copenhagen',100,'Sciences',82,30,'€14,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['DTU Denmark','Europe','Denmark','Lyngby',109,'Engineering',81,32,'€15,000/yr',['IELTS/TOEFL'],'Jan 15'],
+      ['University of Helsinki','Europe','Finland','Helsinki',117,'Sciences',80,30,'€13,000/yr',['IELTS/TOEFL'],'Jan'],
+      ['Aalto University','Europe','Finland','Espoo',113,'Computer Science',82,25,'€12,000/yr',['SAT/IELTS'],'Jan'],
+      ['Bocconi University','Europe','Italy','Milan',140,'Business',86,24,'€14,000/yr',['SAT/Bocconi Test'],'Jan–Apr'],
+      ['Politecnico di Milano','Europe','Italy','Milan',111,'Engineering',82,28,'€3,900/yr',['SAT/TOLC','IELTS'],'Mar'],
+      ['Sapienza University of Rome','Europe','Italy','Rome',132,'Multidisciplinary',75,40,'€2,900/yr',['IELTS/TOLC'],'Apr'],
+      ['University of Bologna','Europe','Italy','Bologna',133,'Arts & Humanities',76,42,'€2,800/yr',['IELTS/SAT'],'Apr'],
+      ['IE University','Europe','Spain','Madrid',320,'Business',80,38,'€25,000/yr',['SAT/IE Test','IELTS'],'Rolling'],
+      ['ESADE Business School','Europe','Spain','Barcelona',280,'Business',82,32,'€21,000/yr',['SAT/GMAT','IELTS'],'May'],
+      ['University of Barcelona','Europe','Spain','Barcelona',165,'Medicine',76,42,'€3,500/yr',['Spanish/IELTS'],'Jun'],
+      ['Trinity College Dublin','Europe','Ireland','Dublin',87,'Multidisciplinary',82,34,'€22,000/yr',['IELTS/TOEFL'],'Feb 1'],
+      ['University College Dublin','Europe','Ireland','Dublin',126,'Business',78,42,'€21,000/yr',['IELTS/TOEFL'],'Jun'],
+      ['University of Vienna','Europe','Austria','Vienna',137,'Arts & Humanities',76,45,'€1,500/yr',['German/IELTS'],'Jul 15'],
+      ['TU Wien','Europe','Austria','Vienna',190,'Engineering',77,42,'€1,500/yr',['German/IELTS'],'Jul 15'],
+
+      // === ASIA & MIDDLE EAST (40) ===
+      ['NUS (Singapore)','Asia-Pacific','Singapore','Singapore',8,'Computer Science',94,5,'SGD $39,000/yr',['JEE/SAT','IELTS'],'Feb'],
+      ['NTU Singapore','Asia-Pacific','Singapore','Singapore',15,'Engineering',92,10,'SGD $38,000/yr',['JEE/SAT','IELTS'],'Feb'],
+      ['SMU Singapore','Asia-Pacific','Singapore','Singapore',585,'Business',86,25,'SGD $45,000/yr',['SAT/IELTS'],'Mar'],
+      ['University of Tokyo','Asia-Pacific','Japan','Tokyo',32,'Sciences',93,12,'¥535,800/yr',['EJU/SAT','TOEFL'],'Nov'],
+      ['Kyoto University','Asia-Pacific','Japan','Kyoto',50,'Sciences',90,15,'¥535,800/yr',['EJU/SAT','TOEFL'],'Dec'],
+      ['Osaka University','Asia-Pacific','Japan','Osaka',86,'Engineering',85,22,'¥535,800/yr',['EJU/TOEFL'],'Jan'],
+      ['Tokyo Institute of Technology','Asia-Pacific','Japan','Tokyo',84,'Engineering',88,18,'¥635,400/yr',['EJU/TOEFL'],'Jan'],
+      ['Waseda University','Asia-Pacific','Japan','Tokyo',181,'Business',82,25,'¥1.2M/yr',['SAT/IELTS'],'Jan'],
+      ['Keio University','Asia-Pacific','Japan','Tokyo',188,'Business',82,24,'¥1.3M/yr',['SAT/TOEFL'],'Jan'],
+      ['Tohoku University','Asia-Pacific','Japan','Sendai',107,'Sciences',83,26,'¥535,800/yr',['EJU/TOEFL'],'Jan'],
+      ['KAIST','Asia-Pacific','South Korea','Daejeon',53,'Computer Science',90,16,'KRW 8M/yr',['SAT/IELTS'],'Jan'],
+      ['Seoul National University','Asia-Pacific','South Korea','Seoul',31,'Multidisciplinary',92,14,'KRW 6M/yr',['TOPIK/SAT/TOEFL'],'Mar'],
+      ['Yonsei University','Asia-Pacific','South Korea','Seoul',56,'Business',86,20,'KRW 10M/yr',['SAT/IELTS'],'Mar'],
+      ['Korea University','Asia-Pacific','South Korea','Seoul',67,'Business',85,22,'KRW 9.5M/yr',['SAT/IELTS'],'Mar'],
+      ['POSTECH','Asia-Pacific','South Korea','Pohang',98,'Engineering',89,18,'KRW 6M/yr',['SAT/TOEFL'],'Feb'],
+      ['Sungkyunkwan University','Asia-Pacific','South Korea','Seoul',123,'Engineering',82,26,'KRW 9M/yr',['IELTS/TOPIK'],'Mar'],
+      ['Hanyang University','Asia-Pacific','South Korea','Seoul',162,'Engineering',80,30,'KRW 10M/yr',['IELTS/TOPIK'],'Mar'],
+      ['Tsinghua University','Asia-Pacific','China','Beijing',20,'Engineering',94,6,'RMB 30,000/yr',['CSCA/SAT','TOEFL'],'Feb'],
+      ['Peking University','Asia-Pacific','China','Beijing',14,'Multidisciplinary',94,6,'RMB 30,000/yr',['SAT/HSK','IELTS'],'Jan'],
+      ['Fudan University','Asia-Pacific','China','Shanghai',39,'Business',90,12,'RMB 26,000/yr',['SAT/IELTS'],'Feb'],
+      ['Shanghai Jiao Tong University','Asia-Pacific','China','Shanghai',45,'Computer Science',90,12,'RMB 25,000/yr',['SAT/IELTS'],'Feb'],
+      ['Zhejiang University','Asia-Pacific','China','Hangzhou',47,'Engineering',88,15,'RMB 24,000/yr',['SAT/IELTS'],'Feb'],
+      ['HKU (Hong Kong)','Asia-Pacific','Hong Kong','Hong Kong',17,'Business',92,10,'HKD $182,000/yr',['SAT/JEE','IELTS'],'Jan'],
+      ['HKUST','Asia-Pacific','Hong Kong','Hong Kong',47,'Computer Science',90,15,'HKD $170,000/yr',['SAT/IELTS'],'Jan'],
+      ['CUHK','Asia-Pacific','Hong Kong','Hong Kong',36,'Medicine',89,16,'HKD $145,000/yr',['SAT/IELTS'],'Jan'],
+      ['CityU Hong Kong','Asia-Pacific','Hong Kong','Hong Kong',62,'Engineering',84,24,'HKD $160,000/yr',['IELTS/SAT'],'Jan'],
+      ['PolyU Hong Kong','Asia-Pacific','Hong Kong','Hong Kong',57,'Multidisciplinary',83,26,'HKD $160,000/yr',['IELTS/SAT'],'Feb'],
+      ['National Taiwan University','Asia-Pacific','Taiwan','Taipei',68,'Computer Science',86,20,'NTD $110,000/yr',['SAT/IELTS'],'Feb'],
+      ['Universiti Malaya (UM)','Asia-Pacific','Malaysia','Kuala Lumpur',60,'Multidisciplinary',80,32,'RM 25,000/yr',['IELTS/TOEFL'],'Jun'],
+      ['Universiti Putra Malaysia','Asia-Pacific','Malaysia','Serdang',148,'Sciences',72,45,'RM 18,000/yr',['IELTS/TOEFL'],'Jun'],
+      ['Universiti Kebangsaan Malaysia','Asia-Pacific','Malaysia','Bangi',138,'Engineering',72,45,'RM 19,000/yr',['IELTS/TOEFL'],'Jun'],
+      ['Chulalongkorn University','Asia-Pacific','Thailand','Bangkok',229,'Business',76,35,'THB 160,000/yr',['SAT/IELTS'],'Mar'],
+      ['Mahidol University','Asia-Pacific','Thailand','Bangkok',368,'Medicine',76,35,'THB 180,000/yr',['IELTS/SAT'],'Mar'],
+      ['Universitas Indonesia','Asia-Pacific','Indonesia','Depok',206,'Multidisciplinary',75,38,'IDR 35M/yr',['IELTS/TOEFL'],'Apr'],
+      ['Khalifa University','Asia-Pacific','UAE','Abu Dhabi',202,'Engineering',82,25,'AED 80,000/yr',['EmSAT/SAT','IELTS'],'Apr'],
+      ['UAE University','Asia-Pacific','UAE','Al Ain',261,'Sciences',75,40,'AED 60,000/yr',['IELTS/TOEFL'],'May'],
+      ['KAUST','Asia-Pacific','Saudi Arabia','Thuwal',150,'Sciences',88,12,'Full Fellowship',['GRE','IELTS/TOEFL'],'Jan'],
+      ['King Fahd University (KFUPM)','Asia-Pacific','Saudi Arabia','Dhahran',101,'Engineering',85,18,'SAR 20,000/yr',['SAT/GRE','IELTS'],'Feb'],
+      ['Qatar University','Asia-Pacific','Qatar','Doha',122,'Multidisciplinary',78,30,'QAR 28,000/yr',['SAT/IELTS'],'Mar'],
+      ['NYU Abu Dhabi','Asia-Pacific','UAE','Abu Dhabi',43,'Arts & Humanities',92,5,'Full Aid Avail.',['SAT/ACT','IELTS'],'Jan 5']
+    ];
+
+    let universities = SEED_DATA.map((row, idx) => buildUni(idx + 1, ...row));
+
+    // ===== REAL IMAGE CACHE =====
+    let REAL_IMAGE_CACHE = {};
+    try { REAL_IMAGE_CACHE = JSON.parse(localStorage.getItem('campusorbit_real_images_v3') || '{}'); } catch (e) {}
+    const imageFetchInFlight = new Set();
+
+    function isGoodCampusPhoto(url, width, height) {
+      if (!url) return false;
+      const lower = url.toLowerCase();
+      if (/\.(svg|gif)(\?|$)/.test(lower)) return false;
+      if (/(logo|seal|emblem|coat_of_arms|crest|flag|map|icon|locator|wordmark|signature|badge|arms|symbol|shield)/.test(lower)) return false;
+      if (width && height && width < height * 0.75) return false;
+      if (width && width < 400) return false;
+      return true;
+    }
+
+    function buildTitleCandidates(name) {
+      const clean = name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const noAmp = name.replace(/&/g, 'and');
+      return [...new Set([name, clean, noAmp, name.replace(/\s*\(.*?\)\s*/g, '').trim()].filter(Boolean))];
+    }
+
+    async function fetchFromWikipediaTitles(candidates) {
+      const titles = candidates.join('|');
+      const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=pageimages&piprop=original|thumbnail&pithumbsize=1400&redirects=1&format=json&origin=*`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const pages = data?.query?.pages;
+      if (!pages) return null;
+
+      const pageArr = Object.values(pages).filter(p => p.missing === undefined);
+      pageArr.sort((a, b) => (a.pageid || 99999999) - (b.pageid || 99999999));
+
+      for (const page of pageArr) {
+        const candidate = page.original?.source || page.thumbnail?.source || null;
+        if (isGoodCampusPhoto(candidate, page.original?.width || page.thumbnail?.width, page.original?.height || page.thumbnail?.height)) {
+          return candidate;
+        }
+      }
+      return null;
+    }
+
+    async function fetchFromWikidata(cleanName) {
+      const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(cleanName)}&language=en&format=json&origin=*&limit=3`;
+      const searchRes = await fetch(searchUrl);
+      if (!searchRes.ok) return null;
+      const searchData = await searchRes.json();
+      const entities = searchData?.search || [];
+
+      for (const ent of entities) {
+        const entityId = ent.id;
+        if (!entityId) continue;
+        const claimUrl = `https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${entityId}&property=P18&format=json&origin=*`;
+        const claimRes = await fetch(claimUrl);
+        if (!claimRes.ok) continue;
+        const claimData = await claimRes.json();
+        const filename = claimData?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+        if (!filename) continue;
+        const imageUrl = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1400`;
+        if (isGoodCampusPhoto(imageUrl, 1400, 900)) return imageUrl;
+      }
+      return null;
+    }
+
+    async function fetchRealUniversityImage(uni) {
+      if (!uni || !uni.name) return null;
+      if (REAL_IMAGE_CACHE[uni.name]) return REAL_IMAGE_CACHE[uni.name];
+      if (imageFetchInFlight.has(uni.name)) return null;
+      imageFetchInFlight.add(uni.name);
+
+      try {
+        const candidates = buildTitleCandidates(uni.name);
+        let bestUrl = await fetchFromWikipediaTitles(candidates);
+        if (!bestUrl) {
+          const clean = uni.name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+          bestUrl = await fetchFromWikidata(clean);
+        }
+        if (bestUrl) {
+          REAL_IMAGE_CACHE[uni.name] = bestUrl;
+          uni.image = bestUrl;
+          try { localStorage.setItem('campusorbit_real_images_v3', JSON.stringify(REAL_IMAGE_CACHE)); } catch (e) {}
+          return bestUrl;
+        }
+      } catch (err) {
+        // Silent fallback to Unsplash image
+      } finally {
+        imageFetchInFlight.delete(uni.name);
+      }
+      return null;
+    }
+
+    function applyRealImagesToVisibleCards(slice) {
+      slice.forEach(u => {
+        if (REAL_IMAGE_CACHE[u.name]) {
+          u.image = REAL_IMAGE_CACHE[u.name];
+          const imgEl = document.querySelector(`img[data-uni-id="${u.id}"]`);
+          if (imgEl && imgEl.src !== REAL_IMAGE_CACHE[u.name]) imgEl.src = REAL_IMAGE_CACHE[u.name];
+          return;
+        }
+        fetchRealUniversityImage(u).then(realUrl => {
+          if (!realUrl) return;
+          const imgEl = document.querySelector(`img[data-uni-id="${u.id}"]`);
+          if (imgEl && imgEl.src !== realUrl) imgEl.src = realUrl;
+          const dpImg = document.getElementById('dpImage');
+          const dpTitle = document.getElementById('dpTitle');
+          if (dpImg && dpTitle && dpTitle.textContent === u.name) dpImg.src = realUrl;
+        });
+      });
+    }
+
+    // ===== STATE =====
+    let currentRegion = 'All';
+    let currentFaculty = 'All';
+    let searchQuery = '';
+    let visibleCount = 12;
+    let showOnlyTopMatches = false;
+    let lastCalculatedPercent = null;
+    let lastCalculatedCourse = null;
+    let scoreMode = 'percent';
+
+    const gridEl = document.getElementById('universityGrid');
+    const resultCountEl = document.getElementById('resultCountText');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const searchInput = document.getElementById('searchInput');
+    const facultyFilter = document.getElementById('facultyFilter');
+    const calcUniSelect = document.getElementById('calcUniversity');
+
+    function getNormalizedPercent() {
+      const val = parseFloat(document.getElementById('calcScoreSlider').value) || 85;
+      if (scoreMode === 'percent') return val;
+      if (scoreMode === 'cgpa10') return Math.min(100, (val / 10) * 100);
+      if (scoreMode === 'cgpa4') return Math.min(100, (val / 4) * 100);
+      return val;
+    }
+
+    function populateCalcDropdown() {
+      calcUniSelect.innerHTML = universities
+        .map(u => `<option value="${u.id}">${u.name} (${u.country})</option>`)
+        .join('');
+      calcUniSelect.addEventListener('change', () => {
+        const u = universities.find(x => x.id === parseInt(calcUniSelect.value));
+        if (u) document.getElementById('calcTargetTitle').textContent = u.name;
+      });
+    }
+
+    function getFilteredUniversities() {
+      const q = searchQuery.trim().toLowerCase();
+      return universities.filter(u => {
+        const matchRegion = currentRegion === 'All' || (currentRegion === 'Abroad' ? u.country !== 'India' : u.region === currentRegion);
+        const matchFaculty = currentFaculty === 'All' || u.category === currentFaculty;
+        const matchSearch = !q ||
+          String(u.name || '').toLowerCase().includes(q) ||
+          String(u.country || '').toLowerCase().includes(q) ||
+          String(u.city || '').toLowerCase().includes(q) ||
+          String(u.category || '').toLowerCase().includes(q) ||
+          (Array.isArray(u.exams) && u.exams.some(ex => String(ex || '').toLowerCase().includes(q)));
+        const matchTop = !showOnlyTopMatches || (
+          u.minPercentage <= (getNormalizedPercent() + 5) &&
+          (!lastCalculatedCourse || u.category === lastCalculatedCourse)
+        );
+        return matchRegion && matchFaculty && matchSearch && matchTop;
+      });
+    }
+
+    function renderUniversities() {
+      const filtered = getFilteredUniversities();
+      resultCountEl.textContent = `Showing ${Math.min(visibleCount, filtered.length)} of ${filtered.length} matching universities (Total Directory: ${universities.length})`;
+
+      const slice = filtered.slice(0, visibleCount);
+      if (slice.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-black/5">
+            <p class="text-lg font-bold text-obsidian">No universities found matching your filters.</p>
+            <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-terracotta text-white text-sm font-bold">Reset All Filters</button>
+          </div>`;
+        loadMoreBtn.classList.add('hidden');
+        return;
+      }
+
+      gridEl.innerHTML = slice.map(u => {
+        const displayImg = REAL_IMAGE_CACHE[u.name] || u.image;
+        return `
+        <article class="uni-card bg-white rounded-2xl overflow-hidden border border-black/5 card-lift flex flex-col">
+          <div class="relative h-44 bg-obsidian overflow-hidden">
+            <img data-uni-id="${u.id}" src="${displayImg}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMAGE}';" alt="${u.name}" class="uni-card-img w-full h-full object-cover" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-obsidian/80 text-white backdrop-blur-sm">${u.country}</span>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-obsidian">#${u.worldRank} Global</span>
+            <p class="absolute bottom-3 left-3 right-3 text-white font-bold text-base leading-tight drop-shadow">${u.name}</p>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-obsidian/60 font-medium">
+                <span>${u.city}</span>
+                <span class="font-bold text-terracotta">${u.category}</span>
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-cream rounded-lg p-2"><span class="block text-[10px] text-obsidian/50 uppercase font-bold">Min 12th %</span><span class="font-extrabold text-obsidian">${u.minPercentage}%</span></div>
+                <div class="bg-cream rounded-lg p-2"><span class="block text-[10px] text-obsidian/50 uppercase font-bold">Accept Rate</span><span class="font-extrabold text-obsidian">${u.acceptanceRate}%</span></div>
+              </div>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${u.exams.slice(0, 3).map(e => `<span class="px-2 py-0.5 rounded bg-black/5 text-[11px] font-semibold text-obsidian/75">${e}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-black/5 flex items-center justify-between gap-2">
+              <button onclick="openDetailModal(${u.id})" class="btn-pop flex-1 py-2 rounded-lg bg-obsidian text-white text-xs font-bold hover:bg-terracotta transition-colors">More Details →</button>
+              <button onclick="jumpToCalculator(${u.id})" class="btn-pop px-3 py-2 rounded-lg border border-black/15 text-xs font-bold hover:border-terracotta hover:text-terracotta transition-colors" title="Check Chances">Odds %</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      applyRealImagesToVisibleCards(slice);
+
+      if (visibleCount >= filtered.length) {
+        loadMoreBtn.classList.add('hidden');
+      } else {
+        loadMoreBtn.classList.remove('hidden');
+        loadMoreBtn.textContent = `Load More (${filtered.length - visibleCount} remaining)`;
+      }
+    }
+
+    function loadMoreUniversities() { visibleCount += 12; renderUniversities(); }
+
+    function quickRegionFilter(region) {
+      currentRegion = region;
+      showOnlyTopMatches = false;
+      visibleCount = 12;
+      document.querySelectorAll('.chip-btn').forEach(b => {
+        const isActive = (region === 'Abroad' ? b.dataset.region === 'All' : b.dataset.region === region);
+        b.className = isActive
+          ? 'chip-btn active-chip px-4 py-2 rounded-full text-xs font-bold bg-obsidian text-white transition-all'
+          : 'chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all';
+      });
+      renderUniversities();
+    }
+
+    function filterByFaculty(faculty) {
+      currentFaculty = faculty;
+      if (facultyFilter) facultyFilter.value = faculty;
+      showOnlyTopMatches = false;
+      visibleCount = 12;
+      renderUniversities();
+      document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function executeHeroSearch() {
+      const heroInput = document.getElementById('heroSearchInput');
+      searchQuery = heroInput ? heroInput.value.trim() : '';
+      if (searchInput) searchInput.value = searchQuery;
+      showOnlyTopMatches = false;
+      visibleCount = 12;
+      renderUniversities();
+      document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      currentRegion = 'All';
+      currentFaculty = 'All';
+      searchQuery = '';
+      showOnlyTopMatches = false;
+      visibleCount = 12;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('heroSearchInput').value = '';
+      document.getElementById('facultyFilter').value = 'All';
+      document.querySelectorAll('.chip-btn').forEach(b => {
+        b.className = b.dataset.region === 'All'
+          ? 'chip-btn active-chip px-4 py-2 rounded-full text-xs font-bold bg-obsidian text-white transition-all'
+          : 'chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all';
+      });
+      renderUniversities();
+    }
+
+    function toggleTopMatches() {
+      showOnlyTopMatches = !showOnlyTopMatches;
+      visibleCount = 12;
+      const btn = document.getElementById('toggleMatchesBtn');
+      if (showOnlyTopMatches) {
+        btn.className = 'px-4 py-2 text-xs font-bold rounded-full bg-terracotta text-white transition-colors';
+      } else {
+        btn.className = 'px-4 py-2 text-xs font-bold rounded-full border border-terracotta text-terracotta hover:bg-terracotta hover:text-white transition-colors';
+      }
+      renderUniversities();
+    }
+
+    function jumpToCalculator(id) {
+      calcUniSelect.value = id;
+      const u = universities.find(x => x.id === id);
+      if (u) document.getElementById('calcTargetTitle').textContent = u.name;
+      document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(calculateChances, 400);
+    }
+
+    // ===== CHIPS & CONTROLS =====
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip-btn').forEach(b => {
+          b.className = 'chip-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-obsidian border border-black/10 hover:border-terracotta transition-all';
+        });
+        btn.className = 'chip-btn active-chip px-4 py-2 rounded-full text-xs font-bold bg-obsidian text-white transition-all';
+        currentRegion = btn.dataset.region;
+        showOnlyTopMatches = false;
+        visibleCount = 12;
+        renderUniversities();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      visibleCount = 12;
+      renderUniversities();
+    });
+
+    facultyFilter.addEventListener('change', (e) => {
+      currentFaculty = e.target.value;
+      visibleCount = 12;
+      renderUniversities();
+    });
+
+    document.getElementById('heroSearchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') executeHeroSearch();
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    // ===== SCORE MODE =====
+    function setScoreMode(mode) {
+      scoreMode = mode;
+      const btnMap = { percent: 'scoreMode12', cgpa10: 'scoreMode10', cgpa4: 'scoreMode4' };
+      Object.entries(btnMap).forEach(([m, id]) => {
+        const el = document.getElementById(id);
+        el.className = m === mode
+          ? 'px-3 py-1 rounded-md bg-skyEditorial text-obsidian transition-colors'
+          : 'px-3 py-1 rounded-md text-white/75 hover:text-white transition-colors';
+      });
+      const slider = document.getElementById('calcScoreSlider');
+      if (mode === 'percent') { slider.min = 50; slider.max = 100; slider.step = 0.5; slider.value = 85; }
+      else if (mode === 'cgpa10') { slider.min = 5; slider.max = 10; slider.step = 0.1; slider.value = 8.5; }
+      else { slider.min = 2; slider.max = 4; slider.step = 0.05; slider.value = 3.4; }
+      updateScoreDisplay();
+    }
+
+    function updateScoreDisplay() {
+      const val = parseFloat(document.getElementById('calcScoreSlider').value);
+      const disp = document.getElementById('calcScoreDisplay');
+      if (scoreMode === 'percent') disp.textContent = (Number.isInteger(val) ? val : val.toFixed(1)) + '%';
+      else if (scoreMode === 'cgpa10') disp.textContent = val.toFixed(1) + '/10';
+      else disp.textContent = val.toFixed(2) + '/4.0';
+    }
+
+    document.getElementById('calcScoreSlider').addEventListener('input', updateScoreDisplay);
+
+    // ===== ACHIEVEMENT CHIPS =====
+    document.querySelectorAll('.ach-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('active')) {
+          chip.classList.remove('active');
+          chip.className = 'ach-chip px-3.5 py-2 rounded-full text-xs font-semibold border border-white/20 text-white/80 hover:border-skyEditorial transition-all';
+        } else {
+          chip.className = 'ach-chip active px-3.5 py-2 rounded-full text-xs font-semibold border border-skyEditorial bg-skyEditorial/20 text-white transition-all';
+        }
+      });
+    });
+
+    // ===== CALCULATE CHANCES =====
+    function calculateChances() {
+      const uniId = parseInt(calcUniSelect.value);
+      const uni = universities.find(u => u.id === uniId) || universities[0];
+      const course = document.getElementById('calcCourse').value;
+
+      const academicPct = getNormalizedPercent();
+      const examTier = parseInt(document.getElementById('calcExamTier').value);
+      const english = parseInt(document.getElementById('calcEnglish').value);
+      const sop = parseInt(document.getElementById('calcSOP').value);
+      const lor = parseInt(document.getElementById('calcLOR').value);
+
+      let achBoost = 0;
+      document.querySelectorAll('.ach-chip.active').forEach(c => { achBoost += parseInt(c.dataset.boost) || 0; });
+      achBoost = Math.min(achBoost, 25);
+
+      const academics = Math.min(100, Math.max(0, academicPct));
+      const exam = examTier * 25;
+      const eng = english * 25;
+      const profile = Math.min(100, 45 + achBoost + (sop - 2) * 8 + (lor - 2) * 8);
+
+      const isIndia = uni.country === 'India';
+      const composite = isIndia
+        ? academics * 0.35 + exam * 0.35 + eng * 0.10 + profile * 0.20
+        : academics * 0.25 + exam * 0.20 + eng * 0.25 + profile * 0.30;
+
+      const select = Math.min(95, Math.max(2, uni.acceptanceRate));
+      const hardness = 100 - select;
+      const required = 30 + hardness * 0.65;
+      let odds = 50 + (composite - required) * 1.05;
+
+      if (academicPct < uni.minPercentage - 5) odds -= 18;
+      else if (academicPct < uni.minPercentage) odds -= 8;
+
+      odds = Math.max(2, Math.min(97, odds));
+      odds = Math.round(odds);
+
+      lastCalculatedPercent = odds;
+      lastCalculatedCourse = course;
+
+      document.getElementById('calcTargetTitle').textContent = uni.name;
+      document.getElementById('calcPercentDisplay').textContent = odds + '%';
+
+      let tier, tierColor;
+      if (odds >= 72) { tier = 'Safe'; tierColor = 'bg-emerald-100 text-emerald-800'; }
+      else if (odds >= 52) { tier = 'Target'; tierColor = 'bg-amber-100 text-amber-800'; }
+      else if (odds >= 32) { tier = 'Reach'; tierColor = 'bg-orange-100 text-orange-800'; }
+      else { tier = 'Ambitious'; tierColor = 'bg-red-100 text-red-800'; }
+      const badge = document.getElementById('calcTierBadge');
+      badge.textContent = tier;
+      badge.className = `px-3.5 py-1 rounded-full text-xs font-extrabold uppercase ${tierColor}`;
+
+      const ring = document.getElementById('gaugeRing');
+      const circumference = 2 * Math.PI * 50;
+      ring.style.strokeDashoffset = (circumference * (1 - odds / 100)).toFixed(2);
+      ring.style.stroke = odds >= 72 ? '#10b981' : odds >= 52 ? '#f59e0b' : odds >= 32 ? '#f97316' : '#ef4444';
+
+      const setBar = (id, val) => {
+        document.getElementById('bar' + id).style.width = Math.round(val) + '%';
+        document.getElementById('bar' + id + 'Text').textContent = Math.round(val) + '%';
+      };
+      setBar('Acad', academics);
+      setBar('Exam', exam);
+      setBar('Eng', eng);
+      setBar('Profile', profile);
+
+      const improvements = [];
+      if (academics < 85) improvements.push(`<strong>Academics:</strong> Your ${academicPct.toFixed(1)}% is below the competitive range (85%+). Consider improvement exams or target universities with a lower cutoff.`);
+      if (exam < 60) improvements.push(`<strong>Entrance Exam:</strong> Push your exam tier higher — target 91st+ percentile with focused mock tests and previous-year papers.`);
+      if (eng < 70) improvements.push(`<strong>English Proficiency:</strong> Aim for IELTS 7.0+ / TOEFL 95+. Book a test date at least 8 weeks before applications.`);
+      if (profile < 65) improvements.push(`<strong>Profile & Essays:</strong> Add 1–2 strong achievements (research, internship, hackathon) and get your SOP reviewed by a mentor.`);
+      if (sop < 3) improvements.push(`<strong>SOP:</strong> Move from draft to a polished, story-driven essay with specific "why this university" paragraphs.`);
+      if (lor < 3) improvements.push(`<strong>LORs:</strong> Secure 2–3 strong academic/professional references who can speak to your specific strengths.`);
+      if (improvements.length === 0) improvements.push(`<strong>Great profile!</strong> Focus on applying early, double-checking documents, and preparing for interviews to maximize your odds.`);
+      document.getElementById('improvementList').innerHTML = improvements.map(i => `<li>• ${i}</li>`).join('');
+
+      const alts = universities
+        .filter(u => u.category === course && u.country === uni.country && u.id !== uni.id && u.acceptanceRate > uni.acceptanceRate && u.minPercentage <= academicPct + 3)
+        .sort((a, b) => b.acceptanceRate - a.acceptanceRate)
+        .slice(0, 3);
+      const altEl = document.getElementById('altRecommendations');
+      if (alts.length === 0) {
+        altEl.innerHTML = `<p class="text-xs text-obsidian/55">No close alternatives found in the same category. Try relaxing your region filter.</p>`;
+      } else {
+        altEl.innerHTML = alts.map(a => `
+          <button onclick="openDetailModal(${a.id})" class="w-full text-left p-3 rounded-xl bg-cream hover:bg-terracotta/10 border border-black/5 transition-colors">
+            <span class="block text-sm font-bold text-obsidian">${a.name}</span>
+            <span class="text-[11px] text-obsidian/55">${a.country} • Accept ${a.acceptanceRate}% • Min ${a.minPercentage}%</span>
+          </button>`).join('');
+      }
+
+      document.getElementById('toggleMatchesBtn').classList.remove('hidden');
+    }
+
+    // ===== EXAM CUTOFFS =====
+    function getExamCutoffs(u) {
+      const n = u.name.toLowerCase();
+      const exams = u.exams.join(' ').toLowerCase();
+
+      if (n.includes('iit jodhpur')) {
+        return [
+          { exam: 'JEE Advanced', target: '165–195+ / 360 marks', rank: 'AIR 2,200 – 3,100', course: 'Computer Science & Engg. (CSE)' },
+          { exam: 'JEE Advanced', target: '140–164 / 360 marks', rank: 'AIR 3,200 – 6,500', course: 'AI & Data Science / Electrical' },
+          { exam: 'JEE Advanced', target: '105–135 / 360 marks', rank: 'AIR 7,000 – 15,000', course: 'Mechanical / Chemical / Civil / Bio' }
+        ];
+      }
+      if (n.includes('iit bombay') || n.includes('iit delhi') || n.includes('iit madras')) {
+        return [
+          { exam: 'JEE Advanced', target: '245–285+ / 360 marks', rank: 'AIR 1 – 350', course: 'Computer Science & Engg. (CSE)' },
+          { exam: 'JEE Advanced', target: '205–240 / 360 marks', rank: 'AIR 400 – 1,500', course: 'Electrical / Math & Computing' },
+          { exam: 'JEE Advanced', target: '160–200 / 360 marks', rank: 'AIR 1,600 – 5,500', course: 'Mechanical / Aerospace / Civil' }
+        ];
+      }
+      if (n.startsWith('iit ') || n.startsWith('iit(')) {
+        return [
+          { exam: 'JEE Advanced', target: '185–225+ / 360 marks', rank: 'AIR 800 – 2,800', course: 'Computer Science & Engg. (CSE)' },
+          { exam: 'JEE Advanced', target: '145–180 / 360 marks', rank: 'AIR 3,000 – 7,500', course: 'ECE / Electrical / Data Science' },
+          { exam: 'JEE Advanced', target: '105–140 / 360 marks', rank: 'AIR 8,000 – 16,000', course: 'Mechanical / Civil / Metallurgy' }
+        ];
+      }
+      if (n.includes('aiims')) {
+        return [
+          { exam: 'NEET UG', target: '705–720 / 720 marks', rank: 'AIR 1 – 100', course: 'MBBS (General Category)' },
+          { exam: 'NEET UG', target: '685–704 / 720 marks', rank: 'AIR 101 – 800', course: 'MBBS (OBC / EWS Range)' },
+          { exam: 'NEET UG', target: '640–680 / 720 marks', rank: 'AIR 1,000 – 5,000', course: 'Reserved Categories / Paramedical' }
+        ];
+      }
+      if (n.startsWith('nit ') || n.startsWith('mnit')) {
+        return [
+          { exam: 'JEE Main', target: '210–250+ / 300 marks', rank: '99.4 – 99.8 %ile', course: 'Computer Science & Engg. (CSE)' },
+          { exam: 'JEE Main', target: '175–209 / 300 marks', rank: '98.5 – 99.3 %ile', course: 'ECE / Electrical / IT' },
+          { exam: 'JEE Main', target: '135–174 / 300 marks', rank: '95.5 – 98.4 %ile', course: 'Mechanical / Civil / Chemical' }
+        ];
+      }
+      if (n.startsWith('iim ')) {
+        return [
+          { exam: 'CAT', target: '99.2 – 99.8+ %ile', rank: 'Top 0.5% Overall', course: 'Flagship MBA / PGP' },
+          { exam: 'CAT', target: '97.0 – 99.1 %ile', rank: 'Strong Sectional 85%+', course: 'MBA (Work-Ex / Diversity Boost)' },
+          { exam: 'GMAT / IPMAT', target: 'GMAT 710–740+', rank: 'Exec / Integrated Track', course: 'EPGP / 5-Year IPM' }
+        ];
+      }
+      if (exams.includes('cuet')) {
+        return [
+          { exam: 'CUET UG', target: '755–785+ / 800 marks', rank: '99.2+ %ile', course: 'Top Honours (Eco / B.Com / CS)' },
+          { exam: 'CUET UG', target: '700–754 / 800 marks', rank: '96 – 99 %ile', course: 'Core B.Sc / B.A. Honours' },
+          { exam: 'CUET UG', target: '630–699 / 800 marks', rank: '88 – 95 %ile', course: 'Multidisciplinary / Pass Programs' }
+        ];
+      }
+      if (exams.includes('clat') || exams.includes('ailet')) {
+        return [
+          { exam: exams.includes('ailet') ? 'AILET' : 'CLAT UG', target: '95–108+ / 120 marks', rank: 'AIR 1 – 250', course: 'BA LLB (Hons) — Top NLUs' },
+          { exam: 'CLAT UG', target: '86–94 / 120 marks', rank: 'AIR 251 – 1,000', course: 'BA LLB (Hons) — Tier 1/2 NLUs' },
+          { exam: 'CLAT PG', target: '75+ / 120 marks', rank: 'AIR < 500', course: 'LLM Specializations' }
+        ];
+      }
+      if (exams.includes('neet')) {
+        return [
+          { exam: 'NEET UG', target: '640–690+ / 720 marks', rank: 'Top 1–2%', course: 'MBBS (Government Quota)' },
+          { exam: 'NEET UG', target: '540–635 / 720 marks', rank: 'Competitive Score', course: 'BDS / BAMS / Private MBBS' },
+          { exam: 'NEET UG', target: '420–535 / 720 marks', rank: 'Qualifying + Safe', course: 'Allied Health / Pharmacy' }
+        ];
+      }
+      if (exams.includes('sat')) {
+        const satHigh = u.acceptanceRate <= 10 ? '1510 – 1580 / 1600' : u.acceptanceRate <= 25 ? '1410 – 1500 / 1600' : '1280 – 1400 / 1600';
+        const satMid = u.acceptanceRate <= 10 ? '1460 – 1500 / 1600' : u.acceptanceRate <= 25 ? '1340 – 1400 / 1600' : '1180 – 1270 / 1600';
+        const ielts = u.acceptanceRate <= 15 ? 'IELTS 7.5+ / TOEFL 105+' : 'IELTS 6.5–7.0 / TOEFL 90+';
+        return [
+          { exam: 'SAT (CS / Engg.)', target: satHigh, rank: '96th–99th %ile', course: 'Computer Science & Engineering' },
+          { exam: 'SAT (Other Majors)', target: satMid, rank: '90th–95th %ile', course: 'Business, Sciences & Humanities' },
+          { exam: 'English Proficiency', target: ielts, rank: 'Mandatory Minimum', course: 'All International UG/PG Tracks' }
+        ];
+      }
+      if (exams.includes('ielts') || exams.includes('toefl')) {
+        const ieltsScore = u.acceptanceRate <= 15 ? 'IELTS 7.5 (min 7.0 each)' : u.acceptanceRate <= 35 ? 'IELTS 7.0 (min 6.5 each)' : 'IELTS 6.5 (min 6.0 each)';
+        return [
+          { exam: 'Academic Score', target: `${u.minPercentage}%+ / ${u.minCGPA} CGPA`, rank: 'Primary Criterion', course: u.courses[0] || u.category },
+          { exam: 'IELTS / TOEFL', target: ieltsScore, rank: 'Language Requirement', course: 'All English-Taught Degrees' },
+          { exam: 'GRE / GMAT (PG)', target: 'GRE 315–330+ / GMAT 680+', rank: 'Competitive Boost', course: 'MS / MBA / Research Tracks' }
+        ];
+      }
+      return [
+        { exam: u.exams[0] || 'Entrance Test', target: `${u.minPercentage}%+ Board Equiv.`, rank: 'Top 5–15% Pool', course: u.courses[0] || u.category },
+        { exam: u.exams[1] || 'Merit / Interview', target: 'Strong Portfolio / SOP', rank: 'Holistic Review', course: u.courses[1] || 'Core Specializations' },
+        { exam: 'PG / Research Track', target: `${u.minCGPA}+ / 10 CGPA`, rank: 'Direct Shortlist', course: u.courses[2] || 'Masters & Honors' }
+      ];
+    }
+
+    // ===== DETAIL PAGE =====
+    function openDetailModal(id) {
+      const u = universities.find(x => x.id === id);
+      if (!u) return;
+
+      document.getElementById('detailPage').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('detailPage').scrollTop = 0;
+
+      const dpImg = document.getElementById('dpImage');
+      dpImg.onerror = () => { dpImg.onerror = null; dpImg.src = PLACEHOLDER_IMAGE; };
+      dpImg.src = REAL_IMAGE_CACHE[u.name] || u.image || PLACEHOLDER_IMAGE;
+      fetchRealUniversityImage(u).then(realUrl => {
+        if (realUrl && document.getElementById('dpTitle').textContent === u.name) {
+          dpImg.src = realUrl;
+        }
+      });
+
+      document.getElementById('dpTitle').textContent = u.name;
+      document.getElementById('dpLocation').textContent = `${u.city}, ${u.country} • ${u.category}`;
+      document.getElementById('dpCountryBadge').textContent = u.country;
+      document.getElementById('dpRankBadge').textContent = `Rank #${u.worldRank}`;
+      document.getElementById('dpAcceptBadge').textContent = `Acceptance: ${u.acceptanceRate}%`;
+      document.getElementById('dpEligibilitySummary').textContent = u.eligibilitySummary;
+      document.getElementById('dpMinPct').textContent = `${u.minPercentage}%`;
+      document.getElementById('dpMinCgpa').textContent = `${u.minCGPA}`;
+      document.getElementById('dpTuition').textContent = u.tuition;
+      document.getElementById('dpDeadline').textContent = u.deadlines;
+      document.getElementById('dpScholarships').textContent = u.scholarships;
+      document.getElementById('dpOfficialLink').href = u.website;
+
+      document.getElementById('dpCoursesList').innerHTML = (u.courses || []).map(c => `
+        <div class="p-3.5 rounded-xl bg-cream border border-black/5 text-xs sm:text-sm font-bold text-obsidian">${c}</div>
+      `).join('');
+
+      document.getElementById('dpExamsList').innerHTML = u.exams.map(ex =>
+        `<span class="px-3.5 py-1.5 rounded-lg bg-obsidian text-white text-xs font-bold">${ex}</span>`
+      ).join('');
+
+      document.getElementById('dpCutoffsGrid').innerHTML = getExamCutoffs(u).map(c => `
+        <div class="p-5 rounded-2xl bg-cream border border-black/5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-terracotta/10 text-terracotta text-[11px] font-extrabold uppercase">${c.exam}</span>
+            <p class="mt-2.5 text-lg font-extrabold text-obsidian">${c.target}</p>
+            <p class="text-xs font-semibold text-obsidian/55 mt-0.5">${c.rank}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-black/5">
+            <span class="block text-[10px] font-bold uppercase text-obsidian/45">Typical Course / Branch</span>
+            <span class="text-xs sm:text-sm font-bold text-obsidian">${c.course}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('dpStepsList').innerHTML = u.admissionSteps.map((step, i) => `
+        <li class="flex gap-3 text-sm leading-relaxed text-obsidian/85">
+          <span class="w-7 h-7 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+          <span>${step}</span>
+        </li>
+      `).join('');
+
+      const missingItems = u.country === 'India' ? [
+        { title: 'Missing Entrance Exam Score?', text: `Register on the official portal for ${u.exams.join(' / ')} during the next cycle. Use previous-year papers and mock tests to target the top percentile.` },
+        { title: 'Class 12 % Below Requirement?', text: 'Check if improvement exams are available through your board, or explore private universities, diploma-to-degree pathways, and dual-degree options.' },
+        { title: 'Missing Category / Domicile Certificate?', text: 'Apply early at your local Tehsildar / e-Mitra / state portal so it is verified before counseling starts.' },
+        { title: 'Need Scholarships or Fee Waiver?', text: 'Apply on the National Scholarship Portal (NSP), state schemes, and the institute\'s Merit-cum-Means portal right after admission.' }
+      ] : [
+        { title: 'No IELTS / TOEFL Yet?', text: 'Book an IELTS Academic, TOEFL iBT, or Duolingo English Test date 6–8 weeks before the deadline. Some universities waive English tests if your Class 12 was in English — check the official policy.' },
+        { title: 'Low GPA / Class 12 Percentage?', text: 'Explain extenuating circumstances in an addendum, take additional standardized tests to demonstrate ability, and target universities where your profile is above the median.' },
+        { title: 'No Research or Extracurriculars?', text: 'Start a self-driven project, contribute to open-source, or complete a short online certification from Coursera/edX. Even 2–3 months of focused work strengthens your SOP and CV.' },
+        { title: 'Need Funding / Scholarship?', text: 'Apply to university-specific merit scholarships, Fulbright/DAAD/Commonwealth schemes, and need-blind institutions. Submit the CSS Profile or financial aid form alongside your application.' }
+      ];
+
+      document.getElementById('dpMissingGuide').innerHTML = missingItems.map(m => `
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <h4 class="font-bold text-skyEditorial text-sm">${m.title}</h4>
+          <p class="mt-2 text-xs sm:text-sm text-white/75 leading-relaxed">${m.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function closeDetailPage() {
+      document.getElementById('detailPage').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('dpTopCalcBtn').addEventListener('click', () => {
+      const title = document.getElementById('dpTitle').textContent;
+      const u = universities.find(x => x.name === title);
+      closeDetailPage();
+      if (u) jumpToCalculator(u.id);
+    });
+
+    document.getElementById('dpBottomCalcBtn').addEventListener('click', () => {
+      const title = document.getElementById('dpTitle').textContent;
+      const u = universities.find(x => x.name === title);
+      closeDetailPage();
+      if (u) jumpToCalculator(u.id);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('detailPage').classList.contains('hidden')) {
+        closeDetailPage();
+      }
+    });
+
+    // ===== REVEAL OBSERVER =====
+    function setupRevealObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            observer.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // ===== HERO IMAGE =====
+    function loadHeroImage() {
+      const heroImg = document.getElementById('heroImg');
+      if (!heroImg) return;
+      heroImg.onerror = () => {
+        heroImg.onerror = null;
+        heroImg.src = PLACEHOLDER_IMAGE;
+      };
+      heroImg.src = "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=85";
+    }
+
+    // ===== HERO PARALLAX SCROLL ANIMATION =====
+    function setupHeroParallax() {
+      const titleEl = document.getElementById('heroTitleText');
+      const imgWrap = document.getElementById('heroImageWrap');
+      if (!titleEl || !imgWrap) return;
+      let ticking = false;
+      function update() {
+        const y = window.scrollY || 0;
+        const max = 560;
+        const progress = Math.min(1, Math.max(0, y / max));
+        const opacity = Math.max(0, 1 - progress * 1.25);
+        titleEl.style.transform = `translateY(${y * 0.35}px)`;
+        titleEl.style.opacity = opacity.toFixed(3);
+        imgWrap.style.transform = `translateY(${-y * 0.14}px)`;
+        imgWrap.style.opacity = opacity.toFixed(3);
+        ticking = false;
+      }
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      }, { passive: true });
+    }
+
+    // ===== INIT =====
+    populateCalcDropdown();
+    renderUniversities();
+    setupRevealObserver();
+    updateScoreDisplay();
+    loadHeroImage();
+    setupHeroParallax();
+    calculateChances();
+  </script>
+</body>
+</html>
